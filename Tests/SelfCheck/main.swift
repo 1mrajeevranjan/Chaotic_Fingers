@@ -41,6 +41,12 @@ suite("BlockingMode") {
     check("trackpad releases on both-option hold", BlockingMode.trackpad.releaseGesture == .optionHold)
     check("both releases on both-command hold", BlockingMode.both.releaseGesture == .commandHold)
     check("none has no release gesture", BlockingMode.none.releaseGesture == nil)
+    check("shortcut labels match the required holds",
+          BlockingMode.selectable.map(\.releaseInstruction) == [
+            "Hold both Shift keys for 3 seconds",
+            "Hold both Option keys for 3 seconds",
+            "Hold both Command keys for 3 seconds"
+          ])
 
     check("keyboard suppresses keys", BlockingMode.keyboard.suppressesKeyboard)
     check("both suppresses keys", BlockingMode.both.suppressesKeyboard)
@@ -59,6 +65,30 @@ suite("BlockingMode") {
     check("selectable modes have distinct titles",
           Set(BlockingMode.selectable.map(\.title)).count == 3)
     check("keyboard title reads Keyboard", BlockingMode.keyboard.title == "Keyboard")
+}
+
+suite("Key event swallowing") {
+    // Carbon kVK codes.
+    let leftOption = 58, rightOption = 61, leftShift = 56, rightCommand = 54, keyA = 0
+
+    // Regression: trackpad mode passed every key through, so holding both
+    // Option keys to unlock also fired other apps' Option shortcuts.
+    check("trackpad swallows left Option presses",
+          BlockingMode.trackpad.swallowsKeyEvent(isFlagsChanged: true, keyCode: leftOption))
+    check("trackpad swallows right Option presses",
+          BlockingMode.trackpad.swallowsKeyEvent(isFlagsChanged: true, keyCode: rightOption))
+    check("trackpad lets other modifiers through",
+          !BlockingMode.trackpad.swallowsKeyEvent(isFlagsChanged: true, keyCode: leftShift))
+    check("trackpad lets typing through",
+          !BlockingMode.trackpad.swallowsKeyEvent(isFlagsChanged: false, keyCode: keyA))
+    check("keyboard swallows typing",
+          BlockingMode.keyboard.swallowsKeyEvent(isFlagsChanged: false, keyCode: keyA))
+    check("keyboard swallows its Shift pair",
+          BlockingMode.keyboard.swallowsKeyEvent(isFlagsChanged: true, keyCode: leftShift))
+    check("both swallows its Command pair",
+          BlockingMode.both.swallowsKeyEvent(isFlagsChanged: true, keyCode: rightCommand))
+    check("idle swallows nothing",
+          !BlockingMode.none.swallowsKeyEvent(isFlagsChanged: true, keyCode: leftOption))
 }
 
 suite("ModifierPairs") {
@@ -127,6 +157,73 @@ suite("FailsafeTracker") {
     _ = noisy.accept(keyCode: esc, at: t0)
     _ = noisy.accept(keyCode: ret, at: t0)
     check("leading noise still lets the pattern complete", noisy.accept(keyCode: ret, at: t0))
+}
+
+suite("Release notes") {
+    // Shaped like the website's real appcast (shiftOS's feed).
+    let feed = """
+    <?xml version="1.0" encoding="utf-8"?>
+    <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+      <channel>
+        <title>Chaotic Fingers Changelog</title>
+        <item>
+          <title>1.3.1</title>
+          <sparkle:version>1.3.1</sparkle:version>
+          <description><![CDATA[<h3>What's new in Chaotic Fingers 1.3.1</h3>
+    <ul>
+    <li><b>Spaces</b> — it&#39;s new &amp; &quot;better&quot;</li>
+    <li>Two</li>
+    <li>   </li>
+    </ul>]]></description>
+        </item>
+        <item>
+          <title>1.3.0.1</title>
+          <sparkle:version>1.3.0.1</sparkle:version>
+          <description><![CDATA[<ul><li>Hotfix</li></ul>]]></description>
+        </item>
+        <item>
+          <title>1.3.0</title>
+          <sparkle:version>1.3.0</sparkle:version>
+          <description><![CDATA[<p>Bug fixes.</p>]]></description>
+        </item>
+        <item>
+          <title>1.2.0</title>
+          <sparkle:version>1.2.0</sparkle:version>
+          <description></description>
+        </item>
+      </channel>
+    </rss>
+    """
+    check("list items become plain lines",
+          ReleaseNotes.items(inAppcast: feed, version: "1.3.1") == ["Spaces — it's new & \"better\"", "Two"])
+    check("a version not in the feed has no notes",
+          ReleaseNotes.items(inAppcast: feed, version: "1.2.9") == nil)
+    check("a paragraph without a list is one line",
+          ReleaseNotes.items(inAppcast: feed, version: "1.3.0") == ["Bug fixes."])
+    check("version match is exact, not a prefix",
+          ReleaseNotes.items(inAppcast: feed, version: "1.3.0.1") == ["Hotfix"])
+    check("an empty description gives no lines",
+          ReleaseNotes.items(inAppcast: feed, version: "1.2.0") == [])
+    check("an empty feed has no notes",
+          ReleaseNotes.items(inAppcast: "<rss><channel></channel></rss>", version: "1.3.1") == nil)
+
+    // Regression (final review): tags were removed with no separator, so
+    // words merged and a list-free note repeated the website's heading.
+    func notes(_ description: String) -> [String]? {
+        ReleaseNotes.items(inAppcast: "<item><sparkle:version>9</sparkle:version><description><![CDATA[\(description)]]></description></item>",
+                           version: "9")
+    }
+    check("the heading is not repeated in a list-free note",
+          notes("<h3>What's new in Chaotic Fingers 9</h3><p>Bug fixes.</p>") == ["Bug fixes."])
+    check("each paragraph is its own line", notes("<p>One.</p><p>Two.</p>") == ["One.", "Two."])
+    check("a line break inside a list item keeps the words apart",
+          notes("<ul><li>Fixed<br>crash</li></ul>") == ["Fixed crash"])
+    check("adjacent tags inside a list item keep the words apart",
+          notes("<ul><li><b>Keys</b>-<i>new</i></li></ul>") == ["Keys - new"])
+
+    check("a fresh install shows nothing", !ReleaseNotes.shouldShow(current: "1.3.1", handled: nil))
+    check("notes already handled stay hidden", !ReleaseNotes.shouldShow(current: "1.3.1", handled: "1.3.1"))
+    check("a new version shows its notes", ReleaseNotes.shouldShow(current: "1.3.1", handled: "1.3.0"))
 }
 
 print("")

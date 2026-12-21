@@ -46,13 +46,13 @@ the screen on and the inputs off.
 - **Three lock modes** — keyboard only, trackpad and mouse only, or both at once.
 - **Always a way out** — the app's own window stays clickable in every mode, and physical
   modifier-hold gestures work even when every window is hidden.
-- **Menu bar control** — one click toggles your default mode; right-click opens a full menu.
+- **Menu bar control** — one click toggles your default mode. Right-click opens a full menu.
   The icon switches between a hollow and a filled hand so the state is readable at a glance.
 - **Honest failure** — if macOS refuses the event tap, the app says so instead of claiming to
   block with nothing blocked.
 - **Native interface** — windows size to their content, respect Light/Dark and the system accent,
   and honour Reduce Motion, Reduce Transparency and Increase Contrast.
-- **Launch at login**, optional Dock icon, optional menu bar item.
+- **App access** — choose a regular Dock app or a background menu bar app. Both support launch at login.
 
 Nothing is recorded, stored, or transmitted. Input events are discarded, not inspected.
 
@@ -69,8 +69,8 @@ Nothing is recorded, stored, or transmitted. Input events are discarded, not ins
 
 ### From the DMG
 
-The installer is not checked into the repository — build it with `bash package.sh`, which writes
-`dist/ChaoticFingers-Installer.dmg`. Then:
+The installer is not checked into the repository — build it with `bash script/package.sh`, which writes
+`dist/Chaotic-Fingers-<version>.dmg`. Then:
 
 1. Open the DMG.
 2. Drag **Chaotic Fingers** into **Applications**.
@@ -105,10 +105,18 @@ runs but cannot lock anything — the menu bar icon flashes a warning rather tha
 
 ## Usage
 
+Open **Settings → App access** from the dashboard gear or press <kbd>⌘,</kbd>.
+**App Window** opens the dashboard and keeps a Dock icon. **Menu Bar** launches in the
+background with a hand icon and keeps running when you close the dashboard.
+
+While blocking, two keycaps appear on opposite sides of the display, 20% above the bottom.
+Hold the matching left and right keys on your keyboard for 3 seconds. The message between
+them shows what’s blocked, then confirms which inputs were released for 2.5 seconds.
+
 ### Dashboard
 
 Pick a mode, press **Start Blocking**. The card explains exactly what each mode suppresses, what
-keeps working, and which gesture unlocks it. Press **Stop Blocking** (or <kbd>Esc</kbd>) to unlock.
+keeps working, and which gesture unlocks it. Click **Stop Blocking** to unlock.
 
 ### Menu bar
 
@@ -137,8 +145,7 @@ quit the app outright. Quitting always releases the taps.
 
 | Shortcut | Action |
 |---|---|
-| <kbd>⇧⌘K</kbd> / <kbd>⇧⌘T</kbd> / <kbd>⇧⌘B</kbd> | Start keyboard / trackpad / both (from any app) |
-| <kbd>⌘.</kbd> | Stop blocking |
+| <kbd>⇧⌘K</kbd> / <kbd>⇧⌘T</kbd> / <kbd>⇧⌘B</kbd> | Start keyboard / trackpad / both (from any app in menu bar mode; while the window is active in window mode) |
 | <kbd>⌘0</kbd> | Open the dashboard |
 | <kbd>⌘,</kbd> | Settings |
 | <kbd>⌘?</kbd> | Recovery gesture help |
@@ -146,9 +153,9 @@ quit the app outright. Quitting always releases the taps.
 
 ## Configuration
 
-Settings covers the default mode used by the menu bar click, appearance (Light / Dark / System),
-visibility (Dock icon, menu bar item, launch at login), and a reference table of the recovery
-gestures.
+In **Settings**, select **Keyboard**, **Trackpad**, or **Both** as the default blocking mode.
+The menu bar hand uses that choice. You can also change app access, appearance, and launch
+at login, or look up the recovery gestures.
 
 The five outbound links in the *More* menu are placeholders. Fill in
 [`Utilities/AppLinks.swift`](Utilities/AppLinks.swift) to enable them — anything left `nil` stays
@@ -182,8 +189,8 @@ the keys Xcode cannot generate (icon, Accessibility usage string).
 swift run SelfCheck
 ```
 
-35 assertions over the pure gesture and blocking logic in `ChaoticFingersCore` — modifier pair
-tracking, the failsafe key sequence, and the mode/gesture mapping.
+Checks cover modifier pairs, the failsafe key sequence, and each mode’s release gesture
+and on-screen shortcut.
 
 `Package.swift` exists only for this: it builds `ChaoticFingersCore` and `SelfCheck`, not the app.
 `SelfCheck` is a plain executable that exits non-zero on the first failure.
@@ -196,23 +203,40 @@ tracking, the failsafe key sequence, and the mode/gesture mapping.
 2. In the Organizer, **Distribute App → Direct Distribution**. Xcode signs with your
    `Developer ID Application` certificate (creating it if your account is allowed to), submits to
    Apple's notary service and staples the ticket.
-3. **Export** the notarized app, then wrap it in a DMG:
+3. **Export** the notarized app, then package it. The script builds the branded MishoraStudio
+   installer window, signs the DMG, notarizes and staples it:
 
 ```bash
-bash package.sh ~/Desktop/Chaotic\ Fingers.app
+bash script/package.sh ~/Desktop/Chaotic\ Fingers.app
 ```
 
 Requires a paid Apple Developer Program membership. The app uses an active `CGEvent` tap and
 Accessibility, so it cannot be sandboxed and is not a Mac App Store candidate.
 
-### Local builds
+### One step, without the Organizer
 
 ```bash
-bash package.sh
+bash script/package.sh
 ```
 
-Archives a universal Release build signed with the project's team (Apple Development) and writes
-`dist/ChaoticFingers-Installer.dmg`. Fine on your own Macs; Gatekeeper warns elsewhere.
+With no argument the script archives, exports with Developer ID and notarizes by itself. Use
+`NOTARIZE=0` for a quick layout trial that skips Apple's notary service.
+
+### Publishing an update
+
+Installed copies check `https://www.mishorastudio.com/appcast/chaotic-fingers` at launch, hourly
+and on wake, download a newer version in the background and relaunch into it — straight away, or
+as soon as blocking ends if input is locked. To publish one:
+
+1. Raise the version in Xcode; `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` must be the
+   same (e.g. `1.3.1`), because Sparkle compares the build number with the feed's version.
+2. Export and package as above. `script/package.sh` also writes `dist/<dmg>.signature`, signed with
+   the Sparkle key in the login Keychain (shared with shiftOS).
+3. In the website admin, upload the DMG and its `.signature` together, write the release notes as a
+   list, then **add as update**. Those notes are what the dashboard's "What's new" card shows once
+   after the update.
+
+The first version that contains the updater (1.3.0) has to be installed by hand.
 
 **Always sign with a real identity.** An ad-hoc signature makes the app's designated requirement a
 bare `cdhash`, which changes on every build — so macOS treats each rebuild as a different app and
@@ -234,15 +258,17 @@ tccutil reset Accessibility com.rajeev.ChaoticFingers
 ## Architecture
 
 ```
+App/               App delegate, menu commands and hot keys, Info.plist
 Core/              Pure gesture + mode logic, no AppKit — the part under test
 Services/          CGEvent tap lifecycle and gesture detection
-Views/             Dashboard, onboarding, status strip
+Views/             Dashboard, settings, onboarding, blocking status panel
 Theme/             Layout tokens, shared controls, appearance
 Utilities/         Permissions, outbound links, segmented control
-Tests/SelfCheck/   Assertion-based checks for ChaoticFingersCore
+Tests/             SelfCheck (Core), shortcut E2E and status overlay checks
 ChaoticFingers.xcodeproj  App target + ChaoticFingersCore static library; all build settings
 Package.swift      ChaoticFingersCore + SelfCheck only, for `swift run SelfCheck`
-package.sh         Xcode archive → DMG
+script/            build_and_run.sh, package.sh (branded, notarized DMG)
+Packaging/         DMG window background and its generator
 ```
 
 A few decisions worth knowing before you change things:

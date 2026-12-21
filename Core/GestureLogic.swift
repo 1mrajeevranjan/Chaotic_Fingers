@@ -8,6 +8,8 @@ public enum BlockingMode: String, Sendable {
 /// Physical escape hatches. Every blocking mode has exactly one release
 /// gesture; `forceQuit` works in any mode.
 public enum GestureType: Hashable, Sendable {
+    public static let holdSeconds = 3
+
     case shiftHold
     case optionHold
     case commandHold
@@ -22,6 +24,20 @@ public extension BlockingMode {
         case .both:     return .commandHold
         case .none:     return nil
         }
+    }
+
+    var releaseKey: String? {
+        switch releaseGesture {
+        case .shiftHold:   return "Shift"
+        case .optionHold:  return "Option"
+        case .commandHold: return "Command"
+        case .forceQuit, .none: return nil
+        }
+    }
+
+    var releaseInstruction: String {
+        guard let releaseKey else { return "" }
+        return "Hold both \(releaseKey) keys for \(GestureType.holdSeconds) seconds"
     }
 
     /// Compact label for menus and pickers, matching the dashboard's segments.
@@ -39,7 +55,7 @@ public extension BlockingMode {
         switch self {
         case .keyboard: return "Keyboard"
         case .trackpad: return "Trackpad"
-        case .both:     return "Keyboard and Trackpad"
+        case .both:     return "Keyboard and trackpad"
         case .none:     return "Nothing"
         }
     }
@@ -52,6 +68,24 @@ public extension BlockingMode {
     var suppressesKeyboard: Bool { self == .keyboard || self == .both }
 
     var suppressesPointer: Bool { self == .trackpad || self == .both }
+
+    /// Left and right key codes (Carbon kVK) of the release gesture's pair.
+    var releaseKeyCodes: Set<Int> {
+        switch releaseGesture {
+        case .shiftHold:   return [56, 60]
+        case .optionHold:  return [58, 61]
+        case .commandHold: return [55, 54]
+        case .forceQuit, .none: return []
+        }
+    }
+
+    /// Whether the keyboard tap drops this event. Trackpad mode keeps typing
+    /// live but still drops its own Option presses, so holding both Options to
+    /// unlock cannot fire another app's modifier shortcut. Option still works
+    /// with other keys: a key-down carries the modifier flags itself.
+    func swallowsKeyEvent(isFlagsChanged: Bool, keyCode: Int) -> Bool {
+        suppressesKeyboard || (isFlagsChanged && releaseKeyCodes.contains(keyCode))
+    }
 }
 
 /// Left/right state of the three modifier pairs used for release gestures.

@@ -9,7 +9,6 @@ struct OnboardingView: View {
     @State private var step: Step = .permissions
     @State private var isPermissionGranted = AppSetup.shared.checkAccessibilityPermission()
 
-    @AppStorage("showInDock") private var showInDock = true
     @AppStorage("showInMenuBar") private var showInMenuBar = false
     @AppStorage("launchAtLogin") private var launchAtLogin = false
     @AppStorage("appAppearance") private var appAppearance: AppAppearance = .system
@@ -97,18 +96,12 @@ struct OnboardingView: View {
         VStack(spacing: AppTheme.Spacing.section) {
             stepHeader(
                 symbol: "gearshape.fill",
-                title: "How should it show up?",
+                title: "How will you use Chaotic Fingers?",
                 subtitle: "All of this can be changed later in Settings."
             )
 
             VStack(spacing: AppTheme.Spacing.large) {
-                SubtitleToggle(title: "Show in Dock",
-                               subtitle: "Keep the app icon visible in your Dock.",
-                               isOn: $showInDock)
-                Divider()
-                SubtitleToggle(title: "Show in Menu Bar",
-                               subtitle: "Quick access from the system menu bar.",
-                               isOn: $showInMenuBar)
+                AppAccessPicker(showInMenuBar: $showInMenuBar)
                 Divider()
                 SubtitleToggle(title: "Launch at Login",
                                subtitle: "Start Chaotic Fingers automatically when you log in.",

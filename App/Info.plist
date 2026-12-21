@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>LSUIElement</key>
+    <false/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>SUFeedURL</key>
+    <string>https://www.mishorastudio.com/appcast/chaotic-fingers</string>
+    <key>SUPublicEDKey</key>
+    <string>cw8RPdqsjoT5da9RpAlkJXQti0KCxDbYpJAbPNyRfKU=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUAutomaticallyUpdate</key>
+    <true/>
+    <key>SUScheduledCheckInterval</key>
+    <integer>3600</integer>
+    <key>NSAccessibilityUsageDescription</key>
+    <string>Chaotic Fingers needs Accessibility access to block keyboard and trackpad inputs.</string>
+</dict>
+</plist>
