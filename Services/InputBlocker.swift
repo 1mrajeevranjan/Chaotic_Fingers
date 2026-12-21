@@ -128,7 +128,9 @@ final class InputBlocker {
         }
 
         state.detector.handleKeyboardEvent(event, type: type)
-        return state.currentMode.suppressesKeyboard ? nil : Unmanaged.passUnretained(event)
+        let keyCode = Int(event.getIntegerValueField(.keyboardEventKeycode))
+        let swallow = state.currentMode.swallowsKeyEvent(isFlagsChanged: type == .flagsChanged, keyCode: keyCode)
+        return swallow ? nil : Unmanaged.passUnretained(event)
     }
 
     private static let pointerCallback: CGEventTapCallBack = { _, type, event, refcon in

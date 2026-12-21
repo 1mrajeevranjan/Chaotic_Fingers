@@ -33,16 +33,6 @@ struct ChaoticFingersApp: App {
     }
 }
 
-struct RootWrapper<Content: View>: View {
-    @AppStorage("appAppearance") private var appAppearance: AppAppearance = .system
-    let content: Content
-
-    var body: some View {
-        content
-            .preferredColorScheme(appAppearance.colorScheme)
-    }
-}
-
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// `NSApp.delegate as? AppDelegate` returns nil under
@@ -112,7 +102,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         applyLoginItemSettings()
         applyAppearanceSettings()
-        GlobalHotKeys.register()
         applyAccessMode(menuBar: showInMenuBar)
 
         if !showInMenuBar && !AXIsProcessTrusted() {
@@ -185,6 +174,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // MARK: - Settings application
 
     func applyAccessMode(menuBar: Bool) {
+        GlobalHotKeys.setEnabled(menuBar)
         if menuBar {
             setupStatusItem()
             mainWindow?.orderOut(nil)
@@ -224,9 +214,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case .system: target = nil
         }
 
+        // AppKit appearance only, never SwiftUI's `preferredColorScheme`: once
+        // that has been `.dark`, setting it back to nil leaves the hosting view
+        // pinned dark inside a window that has gone light. Each window is told
+        // directly, as the dashboard otherwise keeps the old theme.
         NSApp.appearance = target
-        // `preferredColorScheme` does not reach a bare NSHostingView, so each
-        // window has to be told directly or the dashboard keeps the old theme.
         for window in NSApp.windows {
             window.appearance = target
         }
@@ -469,7 +461,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
 
         if settingsWindow == nil {
-            let hosting = NSHostingView(rootView: RootWrapper(content: SettingsView()))
+            let hosting = NSHostingView(rootView: SettingsView())
 
             let window = NSWindow(
                 contentRect: NSRect(origin: .zero, size: hosting.fittingSize),
@@ -579,7 +571,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             window.minSize = NSSize(width: AppTheme.Window.minWidth,
                                     height: AppTheme.Window.minHeight)
             window.isReleasedWhenClosed = false
-            window.contentView = NSHostingView(rootView: landingRoot)
+            let hosting = makeLandingHost()
+            window.contentView = hosting
 
             // Zoom and full screen do nothing useful for a fixed-size panel.
             // The button stays visible — hiding a traffic light is worse — but
@@ -593,7 +586,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // some other size locks the window at it.
             window.setFrameAutosaveName("DashboardWindow2")
             window.setContentSize(NSSize(width: AppTheme.Window.idealWidth,
-                                         height: AppTheme.Window.idealHeight))
+                                         height: hosting.fittingSize.height))
             if window.frame.origin == .zero { window.center() }
             mainWindow = window
         }
@@ -603,24 +596,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         mainWindow?.makeKeyAndOrderFront(nil)
     }
 
-    private var landingRoot: some View {
-        RootWrapper(
-            content: LandingView(onAction: { [weak self] mode in
-                self?.startBlocking(mode: mode)
-            })
-            .environment(blocker)
-        )
+    /// The dashboard has no spare space to hand out, so the window takes the
+    /// content's own height: the min/max constraints make the window follow it
+    /// when the content changes, such as the permission warning appearing.
+    private func makeLandingHost() -> NSView {
+        let hosting = NSHostingView(rootView: LandingView(onAction: { [weak self] mode in
+            self?.startBlocking(mode: mode)
+        })
+        .environment(blocker))
+        hosting.sizingOptions = [.minSize, .maxSize]
+        return hosting
     }
 
     func showOnboarding() {
-        let view = RootWrapper(content: OnboardingView(onComplete: { [weak self] in
+        let view = OnboardingView(onComplete: { [weak self] in
             guard let self else { return }
             self.applyLoginItemSettings()
             self.applyAppearanceSettings()
-            self.mainWindow?.contentView = NSHostingView(rootView: self.landingRoot)
-            self.setMainWindowContentHeight(AppTheme.Window.idealHeight)
+            let hosting = self.makeLandingHost()
+            self.mainWindow?.contentView = hosting
+            self.setMainWindowContentHeight(hosting.fittingSize.height)
             self.applyAccessMode(menuBar: self.showInMenuBar)
-        }))
+        })
 
         mainWindow?.contentView = NSHostingView(rootView: view)
         setMainWindowContentHeight(AppTheme.Window.onboardingHeight)

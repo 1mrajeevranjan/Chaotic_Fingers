@@ -68,6 +68,24 @@ public extension BlockingMode {
     var suppressesKeyboard: Bool { self == .keyboard || self == .both }
 
     var suppressesPointer: Bool { self == .trackpad || self == .both }
+
+    /// Left and right key codes (Carbon kVK) of the release gesture's pair.
+    var releaseKeyCodes: Set<Int> {
+        switch releaseGesture {
+        case .shiftHold:   return [56, 60]
+        case .optionHold:  return [58, 61]
+        case .commandHold: return [55, 54]
+        case .forceQuit, .none: return []
+        }
+    }
+
+    /// Whether the keyboard tap drops this event. Trackpad mode keeps typing
+    /// live but still drops its own Option presses, so holding both Options to
+    /// unlock cannot fire another app's modifier shortcut. Option still works
+    /// with other keys: a key-down carries the modifier flags itself.
+    func swallowsKeyEvent(isFlagsChanged: Bool, keyCode: Int) -> Bool {
+        suppressesKeyboard || (isFlagsChanged && releaseKeyCodes.contains(keyCode))
+    }
 }
 
 /// Left/right state of the three modifier pairs used for release gestures.

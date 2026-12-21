@@ -1,14 +1,17 @@
 #!/bin/bash
 # =============================================================================
-# package.sh — Archive Chaotic Fingers with Xcode and wrap it in a DMG
+# script/package.sh — Archive Chaotic Fingers with Xcode and wrap it in a DMG
 #
-#   bash package.sh                      archive + DMG (Apple Development signed)
-#   bash package.sh path/to/Exported.app DMG an app exported from Xcode Organizer
+#   bash script/package.sh                      archive + DMG (Apple Development signed)
+#   bash script/package.sh path/to/Exported.app DMG an app exported from Xcode Organizer
 #
 # Bundle id, version, team and signing all come from ChaoticFingers.xcodeproj —
 # change them in Xcode, not here.
 # =============================================================================
 set -e
+# An exported .app may be given relative to the caller's directory.
+[ -n "$1" ] && set -- "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+cd "$(dirname "$0")/.."
 
 APP_NAME="Chaotic Fingers"
 DMG_NAME="ChaoticFingers-Installer.dmg"

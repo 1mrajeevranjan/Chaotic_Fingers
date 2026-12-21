@@ -74,6 +74,16 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A1F0C0DE00000000000000A1 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				56423DDADD5337B90082951A /* AppCommands.swift */,
+				5970F5AF118602B634FAC4D9 /* ChaoticFingersApp.swift */,
+				77E9C1A78E661BE922E1A3C9 /* Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
 		1598515B5A0B135EE45989AE /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
@@ -106,6 +116,7 @@
 			children = (
 				BFB3239022B77017D229EE1F /* LandingView.swift */,
 				80EF0EDBFB4DA3E792673C26 /* OnboardingView.swift */,
+				AFDA38F48F9BCA4D600745C5 /* SettingsView.swift */,
 				632FB1B9E42CDD00C877B89A /* StatusOverlayView.swift */,
 			);
 			path = Views;
@@ -134,10 +145,7 @@
 		CB6788C5DB2C1AB1EEBB944F = {
 			isa = PBXGroup;
 			children = (
-				56423DDADD5337B90082951A /* AppCommands.swift */,
-				5970F5AF118602B634FAC4D9 /* ChaoticFingersApp.swift */,
-				77E9C1A78E661BE922E1A3C9 /* Info.plist */,
-				AFDA38F48F9BCA4D600745C5 /* SettingsView.swift */,
+				A1F0C0DE00000000000000A1 /* App */,
 				359005B416D8D214386FFB6B /* Core */,
 				C1CAB74542CB7C1755936953 /* Resources */,
 				D25CD28F0D8FD126F2ACDC2A /* Services */,
@@ -205,7 +213,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					2D46FD9AA0C4998440E54C61 = {
 						DevelopmentTeam = SG8NYPLMNY;
@@ -329,17 +337,17 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Chaotic Fingers";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -403,6 +411,7 @@
 				DEVELOPMENT_TEAM = SG8NYPLMNY;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -416,6 +425,7 @@
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
@@ -462,6 +472,7 @@
 				DEVELOPMENT_TEAM = SG8NYPLMNY;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -482,6 +493,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -494,17 +506,17 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Chaotic Fingers";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",

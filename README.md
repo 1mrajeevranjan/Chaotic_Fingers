@@ -69,7 +69,7 @@ Nothing is recorded, stored, or transmitted. Input events are discarded, not ins
 
 ### From the DMG
 
-The installer is not checked into the repository — build it with `bash package.sh`, which writes
+The installer is not checked into the repository — build it with `bash script/package.sh`, which writes
 `dist/ChaoticFingers-Installer.dmg`. Then:
 
 1. Open the DMG.
@@ -145,8 +145,7 @@ quit the app outright. Quitting always releases the taps.
 
 | Shortcut | Action |
 |---|---|
-| <kbd>⇧⌘K</kbd> / <kbd>⇧⌘T</kbd> / <kbd>⇧⌘B</kbd> | Start keyboard / trackpad / both (from any app) |
-| <kbd>⌘.</kbd> | Stop blocking |
+| <kbd>⇧⌘K</kbd> / <kbd>⇧⌘T</kbd> / <kbd>⇧⌘B</kbd> | Start keyboard / trackpad / both (from any app in menu bar mode; while the window is active in window mode) |
 | <kbd>⌘0</kbd> | Open the dashboard |
 | <kbd>⌘,</kbd> | Settings |
 | <kbd>⌘?</kbd> | Recovery gesture help |
@@ -207,7 +206,7 @@ and on-screen shortcut.
 3. **Export** the notarized app, then wrap it in a DMG:
 
 ```bash
-bash package.sh ~/Desktop/Chaotic\ Fingers.app
+bash script/package.sh ~/Desktop/Chaotic\ Fingers.app
 ```
 
 Requires a paid Apple Developer Program membership. The app uses an active `CGEvent` tap and
@@ -216,7 +215,7 @@ Accessibility, so it cannot be sandboxed and is not a Mac App Store candidate.
 ### Local builds
 
 ```bash
-bash package.sh
+bash script/package.sh
 ```
 
 Archives a universal Release build signed with the project's team (Apple Development) and writes
@@ -242,15 +241,16 @@ tccutil reset Accessibility com.rajeev.ChaoticFingers
 ## Architecture
 
 ```
+App/               App delegate, menu commands and hot keys, Info.plist
 Core/              Pure gesture + mode logic, no AppKit — the part under test
 Services/          CGEvent tap lifecycle and gesture detection
-Views/             Dashboard, onboarding, blocking status panel
+Views/             Dashboard, settings, onboarding, blocking status panel
 Theme/             Layout tokens, shared controls, appearance
 Utilities/         Permissions, outbound links, segmented control
-Tests/SelfCheck/   Assertion-based checks for ChaoticFingersCore
+Tests/             SelfCheck (Core), shortcut E2E and status overlay checks
 ChaoticFingers.xcodeproj  App target + ChaoticFingersCore static library; all build settings
 Package.swift      ChaoticFingersCore + SelfCheck only, for `swift run SelfCheck`
-package.sh         Xcode archive → DMG
+script/            build_and_run.sh, package.sh (Xcode archive → DMG)
 ```
 
 A few decisions worth knowing before you change things:

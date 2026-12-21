@@ -67,6 +67,30 @@ suite("BlockingMode") {
     check("keyboard title reads Keyboard", BlockingMode.keyboard.title == "Keyboard")
 }
 
+suite("Key event swallowing") {
+    // Carbon kVK codes.
+    let leftOption = 58, rightOption = 61, leftShift = 56, rightCommand = 54, keyA = 0
+
+    // Regression: trackpad mode passed every key through, so holding both
+    // Option keys to unlock also fired other apps' Option shortcuts.
+    check("trackpad swallows left Option presses",
+          BlockingMode.trackpad.swallowsKeyEvent(isFlagsChanged: true, keyCode: leftOption))
+    check("trackpad swallows right Option presses",
+          BlockingMode.trackpad.swallowsKeyEvent(isFlagsChanged: true, keyCode: rightOption))
+    check("trackpad lets other modifiers through",
+          !BlockingMode.trackpad.swallowsKeyEvent(isFlagsChanged: true, keyCode: leftShift))
+    check("trackpad lets typing through",
+          !BlockingMode.trackpad.swallowsKeyEvent(isFlagsChanged: false, keyCode: keyA))
+    check("keyboard swallows typing",
+          BlockingMode.keyboard.swallowsKeyEvent(isFlagsChanged: false, keyCode: keyA))
+    check("keyboard swallows its Shift pair",
+          BlockingMode.keyboard.swallowsKeyEvent(isFlagsChanged: true, keyCode: leftShift))
+    check("both swallows its Command pair",
+          BlockingMode.both.swallowsKeyEvent(isFlagsChanged: true, keyCode: rightCommand))
+    check("idle swallows nothing",
+          !BlockingMode.none.swallowsKeyEvent(isFlagsChanged: true, keyCode: leftOption))
+}
+
 suite("ModifierPairs") {
     var pairs = ModifierPairs()
     check("starts with nothing held", pairs.activeHolds.isEmpty)

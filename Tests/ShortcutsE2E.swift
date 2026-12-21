@@ -17,16 +17,17 @@ let logPath = CommandLine.arguments[2]
 let only = CommandLine.arguments.count > 3 ? CommandLine.arguments[3] : nil
 let marker: Int64 = 0x4346_5445
 
-final class Seen { var keys = 0; var moves = 0 }
+final class Seen { var keys = 0; var moves = 0; var flags = 0 }
 let seen = Seen()
 let listen: CGEventTapCallBack = { _, type, event, ctx in
     if event.getIntegerValueField(.eventSourceUserData) == marker, let ctx {
         let s = Unmanaged<Seen>.fromOpaque(ctx).takeUnretainedValue()
-        if type == .keyDown { s.keys += 1 } else if type == .mouseMoved { s.moves += 1 }
+        if type == .keyDown { s.keys += 1 } else if type == .mouseMoved { s.moves += 1 } else if type == .flagsChanged { s.flags += 1 }
     }
     return Unmanaged.passUnretained(event)
 }
-let listenMask = CGEventMask(1 << CGEventType.keyDown.rawValue | 1 << CGEventType.mouseMoved.rawValue)
+let listenMask = CGEventMask(1 << CGEventType.keyDown.rawValue | 1 << CGEventType.mouseMoved.rawValue
+                              | 1 << CGEventType.flagsChanged.rawValue)
 guard let tap = CGEvent.tapCreate(tap: .cgAnnotatedSessionEventTap, place: .tailAppendEventTap, options: .listenOnly,
                                   eventsOfInterest: listenMask, callback: listen,
                                   userInfo: Unmanaged.passUnretained(seen).toOpaque()) else { fatalError("cannot create listen tap") }
@@ -46,6 +47,28 @@ func press(_ code: Int, _ flags: CGEventFlags) {
     spin(0.5)
 }
 let cmdShift: CGEventFlags = [.maskCommand, .maskShift]
+
+/// Taps a lone modifier (down, up) and reports whether it got past the app.
+func modifierPasses(_ code: Int, _ flag: CGEventFlags, deviceBit: UInt64) -> Bool {
+    let f0 = seen.flags
+    for down in [true, false] {
+        let e = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: down)!
+        e.type = .flagsChanged
+        e.flags = down ? CGEventFlags(rawValue: flag.rawValue | deviceBit) : []
+        e.setIntegerValueField(.eventSourceUserData, value: marker)
+        e.post(tap: .cghidEventTap)
+        spin(0.05)
+    }
+    spin(0.3)
+    return seen.flags > f0
+}
+
+func expectModifier(_ label: String, _ code: Int, _ flag: CGEventFlags, deviceBit: UInt64, passes want: Bool) {
+    let got = modifierPasses(code, flag, deviceBit: deviceBit)
+    if got != want { failures += 1 }
+    let word = { (b: Bool) in b ? "passes" : "swallowed" }
+    print("\(got == want ? "PASS" : "FAIL")  \(label): want \(word(want)), got \(word(got))")
+}
 
 func appWindows(_ pid: pid_t) -> [CGRect] {
     let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
@@ -106,9 +129,11 @@ DispatchQueue.global().asyncAfter(deadline: .now() + 120) {
     print("WATCHDOG: aborted"); exit(2)
 }
 
-func launch(front: Bool) -> pid_t {
+func launch(menuBar: Bool, front: Bool) -> pid_t {
     let p = Process()
     p.executableURL = URL(fileURLWithPath: exe)
+    // Argument-domain override; never written back to the user's defaults.
+    p.arguments = ["-showInMenuBar", menuBar ? "YES" : "NO"]
     FileManager.default.createFile(atPath: logPath, contents: nil)
     let log = FileHandle(forWritingAtPath: logPath)!
     log.seekToEndOfFile()
@@ -128,40 +153,53 @@ func expect(_ label: String, _ pid: pid_t, _ want: String) {
     print("\(ok ? "PASS" : "FAIL")  \(label): want \(wantFull), got \(got)")
 }
 
-struct Scenario { let name: String; let front: Bool; let steps: [(String, Int, CGEventFlags, String)] }
+struct Scenario {
+    let name: String; let menuBar: Bool; let front: Bool; let steps: [(String, Int, CGEventFlags, String)]
+    var after: (() -> Void)? = nil
+}
 let K = kVK_ANSI_K, T = kVK_ANSI_T, B = kVK_ANSI_B
 let scenarios: [Scenario] = [
-    Scenario(name: "bg-trackpad", front: false, steps: [
+    Scenario(name: "bg-trackpad", menuBar: true, front: false, steps: [
         ("⇧⌘T from another app", T, cmdShift, "trackpad"),
         ("⇧⌘T again", T, cmdShift, "trackpad"),
         ("⇧⌘K while trackpad locked", K, cmdShift, "trackpad"),
-        ("⇧⌘B while trackpad locked", B, cmdShift, "trackpad")]),
-    Scenario(name: "bg-keyboard", front: false, steps: [
+        ("⇧⌘B while trackpad locked", B, cmdShift, "trackpad")], after: {
+        // The unlock pair must not reach other apps' modifier shortcuts.
+        expectModifier("left Option while trackpad locked", kVK_Option, .maskAlternate, deviceBit: 0x20, passes: false)
+        expectModifier("right Option while trackpad locked", kVK_RightOption, .maskAlternate, deviceBit: 0x40, passes: false)
+        expectModifier("left Shift while trackpad locked", kVK_Shift, .maskShift, deviceBit: 0x02, passes: true)
+    }),
+    Scenario(name: "bg-keyboard", menuBar: true, front: false, steps: [
         ("⇧⌘K from another app", K, cmdShift, "keyboard"),
         ("⇧⌘T while keyboard locked", T, cmdShift, "keyboard"),
         ("⇧⌘B while keyboard locked", B, cmdShift, "keyboard")]),
-    Scenario(name: "bg-both", front: false, steps: [
+    Scenario(name: "bg-both", menuBar: true, front: false, steps: [
         ("⇧⌘B from another app", B, cmdShift, "both"),
         ("⇧⌘K while both locked", K, cmdShift, "both")]),
-    Scenario(name: "front-keyboard", front: true, steps: [
+    // Window mode leaves the shortcuts to the menu: another app keeps them.
+    Scenario(name: "bg-window-mode", menuBar: false, front: false, steps: [
+        ("⇧⌘K from another app", K, cmdShift, "none"),
+        ("⇧⌘T from another app", T, cmdShift, "none")]),
+    Scenario(name: "front-keyboard", menuBar: false, front: true, steps: [
         ("⇧⌘K with app frontmost", K, cmdShift, "keyboard")]),
-    Scenario(name: "front-trackpad", front: true, steps: [
+    Scenario(name: "front-trackpad", menuBar: false, front: true, steps: [
         ("⇧⌘T with app frontmost", T, cmdShift, "trackpad")]),
-    Scenario(name: "front-both", front: true, steps: [
+    Scenario(name: "front-both", menuBar: false, front: true, steps: [
         ("⇧⌘B with app frontmost", B, cmdShift, "both")]),
-    Scenario(name: "wrong-modifiers", front: true, steps: [
+    Scenario(name: "wrong-modifiers", menuBar: true, front: false, steps: [
         ("⌥⇧⌘K (extra modifier)", K, [.maskCommand, .maskShift, .maskAlternate], "none"),
         ("⌃⇧⌘T (extra modifier)", T, [.maskCommand, .maskShift, .maskControl], "none")]),
 ]
 
 for s in scenarios where only == nil || only == s.name {
     print("— \(s.name)")
-    let pid = launch(front: s.front)
+    let pid = launch(menuBar: s.menuBar, front: s.front)
     expect("idle after launch", pid, "none")
     for (label, code, flags, want) in s.steps {
         press(code, flags)
         expect(label, pid, want)
     }
+    s.after?()
     kill()
     spin(0.5)
 }

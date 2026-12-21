@@ -10,20 +10,14 @@ struct AppCommands: Commands {
     private var delegate: AppDelegate? { AppDelegate.shared }
 
     var body: some Commands {
+        // No Stop shortcut: unlocking is the dashboard button or the hold gesture.
         CommandMenu("Blocking") {
-            Button("Start Keyboard Blocking") { AppCommands.start(.keyboard) }
-                .keyboardShortcut("k", modifiers: [.command, .shift])
-
-            Button("Start Trackpad Blocking") { AppCommands.start(.trackpad) }
-                .keyboardShortcut("t", modifiers: [.command, .shift])
-
-            Button("Start Both") { AppCommands.start(.both) }
-                .keyboardShortcut("b", modifiers: [.command, .shift])
-
-            Divider()
-
-            Button("Stop Blocking") { delegate?.stopBlocking() }
-                .keyboardShortcut(".", modifiers: .command)
+            ForEach(BlockingMode.selectable, id: \.self) { mode in
+                if let key = mode.shortcutKey {
+                    Button(mode.startTitle) { AppCommands.start(mode) }
+                        .keyboardShortcut(KeyEquivalent(key), modifiers: [.command, .shift])
+                }
+            }
         }
 
         // Without this the dashboard is unreachable from the menu bar once it
@@ -76,11 +70,30 @@ struct AppCommands: Commands {
     }
 }
 
-/// The Blocking menu shortcuts only fire while the app is frontmost, which a
-/// menu bar app rarely is. Register the three start shortcuts system-wide as
-/// well. Carbon hot keys need no Accessibility access. Should the menu item
-/// also see a press while the app is frontmost, `AppCommands.start` ignores
-/// the second call because blocking has already begun.
+extension BlockingMode {
+    /// ⇧⌘ + this key starts the mode. Shared by the Blocking menu and the
+    /// dashboard so the two can never disagree.
+    var shortcutKey: Character? {
+        switch self {
+        case .keyboard: return "k"
+        case .trackpad: return "t"
+        case .both:     return "b"
+        case .none:     return nil
+        }
+    }
+
+    var startTitle: String {
+        self == .both ? "Start Both" : "Start \(shortTitle) Blocking"
+    }
+}
+
+/// The Blocking menu shortcuts only fire while the app is frontmost. In menu
+/// bar mode, where the app lives in the background, the three start shortcuts
+/// are also registered system-wide; window mode leaves them to the menu so a
+/// press in another app reaches that app. A registered Carbon hot key is
+/// delivered to this app alone, so the frontmost app never also sees it.
+/// Should the menu item also see a press, `AppCommands.start` ignores the
+/// second call because blocking has already begun.
 @MainActor
 enum GlobalHotKeys {
     private static let bindings: [(key: Int, mode: BlockingMode)] = [
@@ -89,21 +102,34 @@ enum GlobalHotKeys {
         (kVK_ANSI_B, .both)
     ]
     private static var refs: [EventHotKeyRef] = []
+    private static var isHandlerInstalled = false
 
-    static func register() {
+    static func setEnabled(_ enabled: Bool) {
+        enabled ? register() : unregister()
+    }
+
+    private static func unregister() {
+        refs.forEach { UnregisterEventHotKey($0) }
+        refs.removeAll()
+    }
+
+    private static func register() {
         guard refs.isEmpty else { return }
 
-        var pressed = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
-                                    eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
-            var id = EventHotKeyID()
-            GetEventParameter(event, EventParamName(kEventParamDirectObject),
-                              EventParamType(typeEventHotKeyID), nil,
-                              MemoryLayout<EventHotKeyID>.size, nil, &id)
-            // Application-target handlers run on the main thread.
-            MainActor.assumeIsolated { GlobalHotKeys.fire(Int(id.id)) }
-            return noErr
-        }, 1, &pressed, nil, nil)
+        if !isHandlerInstalled {
+            isHandlerInstalled = true
+            var pressed = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
+                                        eventKind: UInt32(kEventHotKeyPressed))
+            InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
+                var id = EventHotKeyID()
+                GetEventParameter(event, EventParamName(kEventParamDirectObject),
+                                  EventParamType(typeEventHotKeyID), nil,
+                                  MemoryLayout<EventHotKeyID>.size, nil, &id)
+                // Application-target handlers run on the main thread.
+                MainActor.assumeIsolated { GlobalHotKeys.fire(Int(id.id)) }
+                return noErr
+            }, 1, &pressed, nil, nil)
+        }
 
         let signature = OSType(0x4346_4E47) // 'CFNG'
         for (index, binding) in bindings.enumerated() {

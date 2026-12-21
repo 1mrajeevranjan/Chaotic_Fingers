@@ -7,6 +7,7 @@ struct LandingView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     @AppStorage("defaultBlockingMode") private var defaultBlockingMode: BlockingMode = .keyboard
+    @AppStorage("showInMenuBar") private var showInMenuBar = false
     @State private var selectedMode: BlockingMode = .keyboard
     @State private var hasSeededMode = false
 
@@ -27,9 +28,9 @@ struct LandingView: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: displayedMode)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: blocker.isBlocking)
         .frame(minWidth: AppTheme.Window.minWidth,
-               idealWidth: AppTheme.Window.idealWidth,
-               minHeight: AppTheme.Window.minHeight,
-               idealHeight: AppTheme.Window.idealHeight)
+               idealWidth: AppTheme.Window.idealWidth)
+        // Height is exactly the content's; the window sizes itself to it.
+        .fixedSize(horizontal: false, vertical: true)
         .onAppear {
             // Opens on the mode the menu bar click uses, without binding the
             // picker to the setting — a one-off choice here must not silently
@@ -115,7 +116,7 @@ struct LandingView: View {
                 permissionWarning
             }
 
-            Spacer(minLength: AppTheme.Spacing.small)
+            shortcutKeys
 
             Button {
                 toggleBlocking()
@@ -128,7 +129,9 @@ struct LandingView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .tint(blocker.isBlocking ? .red : .accentColor)
-            .keyboardShortcut(blocker.isBlocking ? .cancelAction : .defaultAction)
+            // Return starts; nothing stops — in trackpad mode the keyboard is
+            // live, and a stray Esc must not unlock it.
+            .keyboardShortcut(blocker.isBlocking ? nil : .defaultAction)
             .accessibilityHint(blocker.isBlocking
                                ? "Re-enables the inputs you locked."
                                : "Locks the selected inputs until you stop or use the recovery gesture.")
@@ -162,7 +165,9 @@ struct LandingView: View {
                 Image(systemName: modeIcon)
                     .font(.system(size: 26, weight: .light))
                     .foregroundStyle(.secondary)
-                    .frame(width: 34)
+                    // Fixed height: glyphs differ, and the window tracks the
+                    // content height, so it would jump on every mode switch.
+                    .frame(width: 34, height: 34)
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -204,6 +209,36 @@ struct LandingView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(text)
+    }
+
+    /// The selected tab's start shortcut, drawn as the MacBook's own keys.
+    /// Dimmed while blocking, like the picker: the shortcuts only start a lock.
+    @ViewBuilder
+    private var shortcutKeys: some View {
+        if let key = displayedMode.shortcutKey.map({ $0.uppercased() }) {
+            VStack(spacing: AppTheme.Spacing.small) {
+                HStack(spacing: AppTheme.Spacing.small) {
+                    Keycap(symbol: "⌘", label: "command", width: 62)
+                    plusSign
+                    Keycap(label: "shift", labelAlignment: .bottomLeading, width: 78)
+                    plusSign
+                    Keycap(letter: key)
+                }
+                Text(showInMenuBar ? "Works from any app" : "Works while this window is active")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .opacity(blocker.isBlocking ? 0.45 : 1)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Shortcut: Command Shift \(key)")
+        }
+    }
+
+    private var plusSign: some View {
+        Text("+")
+            .font(.callout)
+            .foregroundStyle(.secondary)
     }
 
     private var permissionWarning: some View {
@@ -310,5 +345,51 @@ struct LandingView: View {
 
         imageCache[mode] = image
         return image
+    }
+}
+
+/// One key of the MacBook's built-in keyboard, after its dark keycaps: a
+/// modifier's glyph top-right, its name along the bottom, a letter centred.
+// ponytail: fixed hardware colours, not semantic ones — the keys look the same
+// in either appearance, exactly as the physical keyboard does.
+private struct Keycap: View {
+    var symbol: String? = nil
+    var label: String? = nil
+    var labelAlignment: Alignment = .bottom
+    var letter: String? = nil
+    var width: CGFloat = 44
+
+    private static let height: CGFloat = 44
+    private static let radius: CGFloat = 6
+    private static let face = Color(red: 0.17, green: 0.17, blue: 0.19)
+    private static let legend = Color.white.opacity(0.92)
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
+        ZStack {
+            if let letter {
+                Text(letter).font(.system(size: 15))
+            }
+            if let symbol {
+                Text(symbol)
+                    .font(.system(size: 12))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            }
+            if let label {
+                Text(label)
+                    .font(.system(size: 9.5))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: labelAlignment)
+            }
+        }
+        .padding(.horizontal, 7)
+        .padding(.vertical, 5)
+        .foregroundStyle(Self.legend)
+        .frame(width: width, height: Self.height)
+        .background(shape.fill(Self.face))
+        // A faint inner highlight, then the black rim the real keys sit in.
+        .overlay(shape.inset(by: 1.5).strokeBorder(Color.white.opacity(0.07), lineWidth: 1))
+        .overlay(shape.strokeBorder(Color.black, lineWidth: 1.5))
+        .shadow(color: .black.opacity(0.18), radius: 1.5, y: 1)
+        .accessibilityHidden(true)
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Layout tokens. Spacing sits on the 8pt grid macOS controls are laid out on;
-/// radii follow the native scale (8 for panes and rows, 12 for cards).
+/// panes and rows use the native 8pt radius.
 enum AppTheme {
     enum Spacing {
         static let tiny: CGFloat = 4
@@ -12,9 +12,7 @@ enum AppTheme {
     }
 
     enum Radius {
-        static let chip: CGFloat = 6
         static let pane: CGFloat = 8
-        static let card: CGFloat = 12
     }
 
     /// Window content bounds. The main window is resizable but stays legible.
@@ -88,13 +86,6 @@ struct FittingScrollView<Content: View>: View {
 extension View {
     func boxedPane(radius: CGFloat = AppTheme.Radius.pane) -> some View {
         modifier(BoxedPane(radius: radius))
-    }
-
-    /// SwiftUI only sets the pointing-hand cursor for `Button`/`Link`.
-    func pointerOnHover() -> some View {
-        onHover { hovering in
-            if hovering { NSCursor.pointingHand.push() } else { NSCursor.pop() }
-        }
     }
 }
 
