@@ -60,7 +60,7 @@ final class UpdateController: NSObject {
 }
 
 #if !DEBUG
-extension UpdateController: @preconcurrency SPUUpdaterDelegate {
+extension UpdateController: SPUUpdaterDelegate {
     /// The update is downloaded and ready. Taking it over (`true`) stops
     /// Sparkle waiting for the app to quit.
     func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
