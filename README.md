@@ -70,7 +70,7 @@ Nothing is recorded, stored, or transmitted. Input events are discarded, not ins
 ### From the DMG
 
 The installer is not checked into the repository — build it with `bash script/package.sh`, which writes
-`dist/ChaoticFingers-Installer.dmg`. Then:
+`dist/Chaotic-Fingers-<version>.dmg`. Then:
 
 1. Open the DMG.
 2. Drag **Chaotic Fingers** into **Applications**.
@@ -203,7 +203,8 @@ and on-screen shortcut.
 2. In the Organizer, **Distribute App → Direct Distribution**. Xcode signs with your
    `Developer ID Application` certificate (creating it if your account is allowed to), submits to
    Apple's notary service and staples the ticket.
-3. **Export** the notarized app, then wrap it in a DMG:
+3. **Export** the notarized app, then package it. The script builds the branded MishoraStudio
+   installer window, signs the DMG, notarizes and staples it:
 
 ```bash
 bash script/package.sh ~/Desktop/Chaotic\ Fingers.app
@@ -212,14 +213,30 @@ bash script/package.sh ~/Desktop/Chaotic\ Fingers.app
 Requires a paid Apple Developer Program membership. The app uses an active `CGEvent` tap and
 Accessibility, so it cannot be sandboxed and is not a Mac App Store candidate.
 
-### Local builds
+### One step, without the Organizer
 
 ```bash
 bash script/package.sh
 ```
 
-Archives a universal Release build signed with the project's team (Apple Development) and writes
-`dist/ChaoticFingers-Installer.dmg`. Fine on your own Macs; Gatekeeper warns elsewhere.
+With no argument the script archives, exports with Developer ID and notarizes by itself. Use
+`NOTARIZE=0` for a quick layout trial that skips Apple's notary service.
+
+### Publishing an update
+
+Installed copies check `https://www.mishorastudio.com/appcast/chaotic-fingers` at launch, hourly
+and on wake, download a newer version in the background and relaunch into it — straight away, or
+as soon as blocking ends if input is locked. To publish one:
+
+1. Raise the version in Xcode; `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` must be the
+   same (e.g. `1.3.1`), because Sparkle compares the build number with the feed's version.
+2. Export and package as above. `script/package.sh` also writes `dist/<dmg>.signature`, signed with
+   the Sparkle key in the login Keychain (shared with shiftOS).
+3. In the website admin, upload the DMG and its `.signature` together, write the release notes as a
+   list, then **add as update**. Those notes are what the dashboard's "What's new" card shows once
+   after the update.
+
+The first version that contains the updater (1.3.0) has to be installed by hand.
 
 **Always sign with a real identity.** An ad-hoc signature makes the app's designated requirement a
 bare `cdhash`, which changes on every build — so macOS treats each rebuild as a different app and
@@ -250,7 +267,8 @@ Utilities/         Permissions, outbound links, segmented control
 Tests/             SelfCheck (Core), shortcut E2E and status overlay checks
 ChaoticFingers.xcodeproj  App target + ChaoticFingersCore static library; all build settings
 Package.swift      ChaoticFingersCore + SelfCheck only, for `swift run SelfCheck`
-script/            build_and_run.sh, package.sh (Xcode archive → DMG)
+script/            build_and_run.sh, package.sh (branded, notarized DMG)
+Packaging/         DMG window background and its generator
 ```
 
 A few decisions worth knowing before you change things:
