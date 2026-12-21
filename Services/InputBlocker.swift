@@ -17,14 +17,8 @@ final class InputBlocker {
 
     var isBlocking: Bool { currentMode != .none }
 
-    /// Why blocking ended. A gesture can fire with every window hidden, which
-    /// is the only case that may need the UI brought forward.
-    enum DeactivationReason {
-        case request
-        case gesture
-    }
-
-    var onDeactivate: ((DeactivationReason) -> Void)?
+    /// Reports the released inputs after the taps have been removed.
+    var onDeactivate: ((BlockingMode) -> Void)?
 
     private var taps: [EventTap] = []
     private var isCursorHidden = false
@@ -82,8 +76,9 @@ final class InputBlocker {
         setCursorHidden(mode.suppressesPointer)
     }
 
-    func stopBlocking(reason: DeactivationReason = .request) {
-        guard currentMode != .none else { return }
+    func stopBlocking() {
+        let releasedMode = currentMode
+        guard releasedMode != .none else { return }
 
         teardownTaps()
         state.currentMode = .none
@@ -91,7 +86,7 @@ final class InputBlocker {
         currentMode = .none
         setCursorHidden(false)
 
-        onDeactivate?(reason)
+        onDeactivate?(releasedMode)
     }
 
     func clearPermissionWarning() {
@@ -104,7 +99,7 @@ final class InputBlocker {
             return
         }
         guard currentMode.releaseGesture == gesture else { return }
-        stopBlocking(reason: .gesture)
+        stopBlocking()
     }
 
     // MARK: - Event taps
@@ -203,7 +198,9 @@ final class InputBlocker {
         guard let primary = NSScreen.screens.first else { return }
         let globalMaxY = primary.frame.maxY
 
-        state.windowFrames = NSApp.windows.filter(\.isVisible).map { window in
+        // A previous unblock confirmation may still be visible. Never let
+        // pointer events through to another app underneath a passive panel.
+        state.windowFrames = NSApp.windows.filter { $0.isVisible && !$0.ignoresMouseEvents }.map { window in
             // AppKit frames are bottom-left origin; CGEvent locations are top-left.
             CGRect(x: window.frame.minX,
                    y: globalMaxY - window.frame.maxY,

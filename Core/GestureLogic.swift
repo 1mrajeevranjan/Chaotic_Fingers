@@ -8,6 +8,8 @@ public enum BlockingMode: String, Sendable {
 /// Physical escape hatches. Every blocking mode has exactly one release
 /// gesture; `forceQuit` works in any mode.
 public enum GestureType: Hashable, Sendable {
+    public static let holdSeconds = 3
+
     case shiftHold
     case optionHold
     case commandHold
@@ -22,6 +24,20 @@ public extension BlockingMode {
         case .both:     return .commandHold
         case .none:     return nil
         }
+    }
+
+    var releaseKey: String? {
+        switch releaseGesture {
+        case .shiftHold:   return "Shift"
+        case .optionHold:  return "Option"
+        case .commandHold: return "Command"
+        case .forceQuit, .none: return nil
+        }
+    }
+
+    var releaseInstruction: String {
+        guard let releaseKey else { return "" }
+        return "Hold both \(releaseKey) keys for \(GestureType.holdSeconds) seconds"
     }
 
     /// Compact label for menus and pickers, matching the dashboard's segments.
@@ -39,7 +55,7 @@ public extension BlockingMode {
         switch self {
         case .keyboard: return "Keyboard"
         case .trackpad: return "Trackpad"
-        case .both:     return "Keyboard and Trackpad"
+        case .both:     return "Keyboard and trackpad"
         case .none:     return "Nothing"
         }
     }

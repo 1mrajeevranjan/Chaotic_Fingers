@@ -2,7 +2,6 @@ import SwiftUI
 import ChaoticFingersCore
 
 struct SettingsView: View {
-    @AppStorage("showInDock") private var showInDock = true
     @AppStorage("showInMenuBar") private var showInMenuBar = false
     @AppStorage("launchAtLogin") private var launchAtLogin = false
     @AppStorage("appAppearance") private var appAppearance: AppAppearance = .system
@@ -16,22 +15,23 @@ struct SettingsView: View {
     // scrollbar. A plain VStack has a real intrinsic height.
     var body: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.large) {
-            SettingsSection("Menu Bar") {
-                Text("Default mode").font(.callout)
+            SettingsSection("App access") {
+                AppAccessPicker(showInMenuBar: $showInMenuBar)
+                Divider()
+                Text("Default blocking mode").font(.callout)
 
                 FilledSegmentedPicker(
                     options: BlockingMode.selectable.map { ($0, $0.shortTitle) },
                     selection: $defaultBlockingMode,
-                    accessibilityLabel: "Default mode"
+                    accessibilityLabel: "Default blocking mode"
                 )
                 .frame(height: 24)
 
                 Divider()
 
-                Text("One click on the menu bar icon starts and stops this mode. Right-click or two-finger tap it for Dashboard, Settings, More and Quit.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                SubtitleToggle(title: "Launch at Login",
+                               subtitle: "Start Chaotic Fingers automatically when you log in.",
+                               isOn: $launchAtLogin)
             }
 
             SettingsSection("Appearance") {
@@ -43,27 +43,11 @@ struct SettingsView: View {
                 .frame(height: 24)
             }
 
-            SettingsSection("Visibility") {
-                SubtitleToggle(title: "Show in Dock",
-                               subtitle: "Keep the app icon visible in your Dock.",
-                               isOn: $showInDock)
-                Divider()
-                SubtitleToggle(title: "Show in Menu Bar",
-                               subtitle: "Quick access from the system menu bar.",
-                               isOn: $showInMenuBar)
-                Divider()
-                SubtitleToggle(title: "Launch at Login",
-                               subtitle: "Start Chaotic Fingers automatically when you log in.",
-                               isOn: $launchAtLogin)
-            }
-
             SettingsSection("Recovery gestures") {
-                gestureRow("Keyboard mode", "Hold both Shift keys for 3 seconds")
-                Divider()
-                gestureRow("Trackpad mode", "Hold both Option keys for 3 seconds")
-                Divider()
-                gestureRow("Both mode", "Hold both Command keys for 3 seconds")
-                Divider()
+                ForEach(BlockingMode.selectable, id: \.self) { mode in
+                    gestureRow("\(mode.shortTitle) mode", mode.releaseInstruction)
+                    Divider()
+                }
                 gestureRow("Force quit", "Esc, Esc, Return, Return")
             }
 
@@ -81,8 +65,7 @@ struct SettingsView: View {
         }
         .padding(AppTheme.Spacing.large)
         .frame(width: 500)
-        .onChange(of: showInDock) { _, isOn in delegate?.applyVisibilitySettings(showInDock: isOn) }
-        .onChange(of: showInMenuBar) { _, isOn in delegate?.applyVisibilitySettings(showInMenuBar: isOn) }
+        .onChange(of: showInMenuBar) { _, isOn in delegate?.applyAccessMode(menuBar: isOn) }
         .onChange(of: launchAtLogin) { _, isOn in delegate?.applyLoginItemSettings(isOn) }
         .onChange(of: appAppearance) { _, appearance in delegate?.applyAppearanceSettings(appearance) }
         .onChange(of: defaultBlockingMode) { _, _ in
@@ -98,6 +81,29 @@ struct SettingsView: View {
             Text(shortcut)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+}
+
+struct AppAccessPicker: View {
+    @Binding var showInMenuBar: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppTheme.Spacing.small) {
+            FilledSegmentedPicker(
+                options: [(false, "App Window"), (true, "Menu Bar")],
+                selection: $showInMenuBar,
+                accessibilityLabel: "App access"
+            )
+            .frame(height: 24)
+
+            Text(showInMenuBar
+                 ? "Run in the background without a Dock icon. Click the hand to start or stop blocking. Right-click for Dashboard, Settings, or Quit."
+                 : "Open the dashboard from the Dock. Choose what to block, then click Start Blocking.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(2, reservesSpace: true)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

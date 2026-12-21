@@ -36,8 +36,9 @@ struct LandingView: View {
             // rewrite the default.
             guard !hasSeededMode else { return }
             hasSeededMode = true
-            if !blocker.isBlocking { selectedMode = defaultBlockingMode }
+            selectedMode = defaultBlockingMode
         }
+        .onChange(of: defaultBlockingMode) { _, mode in selectedMode = mode }
     }
 
     // MARK: - Header
@@ -83,6 +84,17 @@ struct LandingView: View {
             .padding(.vertical, AppTheme.Spacing.medium)
         }
         .frame(height: 150)
+        .overlay(alignment: .topTrailing) {
+            Button {
+                AppDelegate.shared?.openSettings()
+            } label: {
+                Label("Settings", systemImage: "gearshape")
+                    .labelStyle(.iconOnly)
+            }
+            .buttonStyle(.borderless)
+            .help("Settings")
+            .padding(AppTheme.Spacing.medium)
+        }
     }
 
     // MARK: - Controls
@@ -91,7 +103,7 @@ struct LandingView: View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.large) {
             FilledSegmentedPicker(
                 options: BlockingMode.selectable.map { ($0, $0.shortTitle) },
-                selection: $selectedMode,
+                selection: blocker.isBlocking ? .constant(displayedMode) : $selectedMode,
                 isEnabled: !blocker.isBlocking,
                 accessibilityLabel: "Blocking mode"
             )
@@ -101,8 +113,6 @@ struct LandingView: View {
 
             if blocker.permissionDenied {
                 permissionWarning
-            } else if blocker.isBlocking {
-                StatusOverlayView(mode: blocker.currentMode)
             }
 
             Spacer(minLength: AppTheme.Spacing.small)
@@ -156,7 +166,7 @@ struct LandingView: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(modeTitle)
+                    Text(blocker.isBlocking ? "\(displayedMode.title) blocked" : modeTitle)
                         .font(.callout.weight(.semibold))
                     Text(modeDescription)
                         .font(.caption)
@@ -172,7 +182,7 @@ struct LandingView: View {
             VStack(alignment: .leading, spacing: AppTheme.Spacing.small) {
                 effectRow("nosign", blockedSummary, .secondary)
                 effectRow("checkmark.circle", passthroughSummary, .green)
-                effectRow("hand.raised", unlockSummary, .orange)
+                effectRow("hand.raised", "\(displayedMode.releaseInstruction) to unblock.", .orange)
             }
         }
         .padding(AppTheme.Spacing.medium)
@@ -275,15 +285,6 @@ struct LandingView: View {
         case .trackpad: return "Typing still works, and this window stays clickable."
         case .both:     return "This window stays clickable so you can stop."
         case .none:     return "Everything works."
-        }
-    }
-
-    private var unlockSummary: String {
-        switch displayedMode.releaseGesture {
-        case .shiftHold:   return "Hold both Shift keys for 3 seconds to unlock."
-        case .optionHold:  return "Hold both Option keys for 3 seconds to unlock."
-        case .commandHold: return "Hold both Command keys for 3 seconds to unlock."
-        case .forceQuit, .none: return "No recovery gesture needed."
         }
     }
 

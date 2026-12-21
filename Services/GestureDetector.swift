@@ -7,8 +7,6 @@ import ChaoticFingersCore
 /// Recognition itself lives in `ChaoticFingersCore` (`ModifierPairs`,
 /// `FailsafeTracker`); this type only owns the CGEvent glue and the hold timers.
 final class GestureDetector {
-    static let holdDuration: TimeInterval = 3.0
-
     var onGestureTriggered: ((GestureType) -> Void)?
 
     private var pairs = ModifierPairs()
@@ -47,7 +45,7 @@ final class GestureDetector {
         }
 
         for gesture in active where holdTimers[gesture] == nil {
-            let timer = Timer(timeInterval: Self.holdDuration, repeats: false) { [weak self] _ in
+            let timer = Timer(timeInterval: TimeInterval(GestureType.holdSeconds), repeats: false) { [weak self] _ in
                 guard let self, self.pairs.activeHolds.contains(gesture) else { return }
                 self.holdTimers[gesture] = nil
                 self.onGestureTriggered?(gesture)

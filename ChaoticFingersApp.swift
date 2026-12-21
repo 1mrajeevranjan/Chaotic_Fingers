@@ -54,16 +54,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let blocker = InputBlocker()
     var mainWindow: NSWindow?
     private var statusItem: NSStatusItem?
+    private lazy var statusPanel = BlockingStatusPanel()
 
     enum DefaultsKey {
-        static let showInDock = "showInDock"
         static let showInMenuBar = "showInMenuBar"
         static let launchAtLogin = "launchAtLogin"
         static let appAppearance = "appAppearance"
         static let defaultBlockingMode = "defaultBlockingMode"
 
         static let registered: [String: Any] = [
-            showInDock: true,
             showInMenuBar: false,
             launchAtLogin: false,
             appAppearance: AppAppearance.system.rawValue,
@@ -74,7 +73,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // Read straight from the store. `@AppStorage` is a DynamicProperty: outside
     // a SwiftUI view nothing drives its updates, so it can hand back the value
     // it was initialised with long after the store has moved on.
-    private var showInDock: Bool { UserDefaults.standard.bool(forKey: DefaultsKey.showInDock) }
     private var showInMenuBar: Bool { UserDefaults.standard.bool(forKey: DefaultsKey.showInMenuBar) }
     private var launchAtLogin: Bool { UserDefaults.standard.bool(forKey: DefaultsKey.launchAtLogin) }
 
@@ -105,27 +103,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.register(defaults: DefaultsKey.registered)
 
-        blocker.onDeactivate = { [weak self] reason in
+        blocker.onDeactivate = { [weak self] mode in
             guard let self else { return }
             self.mainWindow?.level = .normal
             self.refreshStatusItem()
-
-            // A gesture unlock can happen with every window hidden. Surface the
-            // dashboard only when there is no menu bar icon to report it —
-            // otherwise the filled-to-hollow hand is feedback enough, and an
-            // unlock from the icon itself should open nothing at all.
-            if reason == .gesture && self.statusItem == nil {
-                self.showMainWindow()
-            }
+            self.statusPanel.show(mode, blocked: false)
         }
 
-        applyVisibilitySettings()
         applyLoginItemSettings()
         applyAppearanceSettings()
         GlobalHotKeys.register()
-        showMainWindow()
+        applyAccessMode(menuBar: showInMenuBar)
 
-        if !AXIsProcessTrusted() {
+        if !showInMenuBar && !AXIsProcessTrusted() {
             showOnboarding()
         }
 
@@ -163,8 +153,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         // Leaving a tap installed would keep input dead after the app is gone.
-        // Drop the callback first so teardown does not re-open the window on
-        // the way out.
+        // Skip the confirmation panel during shutdown.
         blocker.onDeactivate = nil
         blocker.stopBlocking()
     }
@@ -195,15 +184,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     // MARK: - Settings application
 
-    /// SwiftUI fires `onChange` before `@AppStorage` commits, so callers pass
-    /// the new value explicitly; omitting it falls back to the stored value.
-    func applyVisibilitySettings(showInDock dock: Bool? = nil, showInMenuBar menuBar: Bool? = nil) {
-        NSApp.setActivationPolicy((dock ?? showInDock) ? .regular : .accessory)
-
-        if menuBar ?? showInMenuBar {
+    func applyAccessMode(menuBar: Bool) {
+        if menuBar {
             setupStatusItem()
+            mainWindow?.orderOut(nil)
+            NSApp.setActivationPolicy(.accessory)
         } else {
+            NSApp.setActivationPolicy(.regular)
             removeStatusItem()
+            showMainWindow()
+        }
+
+        // Keep Settings in front when changing modes from the picker.
+        if settingsWindow?.isVisible == true {
+            NSApp.activate(ignoringOtherApps: true)
+            settingsWindow?.makeKeyAndOrderFront(nil)
         }
     }
 
@@ -247,7 +242,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             button.target = self
             button.action = #selector(statusItemClicked)
             // A menu assigned to the status item swallows the button action
-            // outright, so the menu is popped up by hand on a double click.
+            // outright, so the menu is popped up by hand on a secondary click.
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
         // The button action fires on mouse-up, where neither
@@ -620,11 +615,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func showOnboarding() {
         let view = RootWrapper(content: OnboardingView(onComplete: { [weak self] in
             guard let self else { return }
-            self.applyVisibilitySettings()
             self.applyLoginItemSettings()
             self.applyAppearanceSettings()
             self.mainWindow?.contentView = NSHostingView(rootView: self.landingRoot)
             self.setMainWindowContentHeight(AppTheme.Window.idealHeight)
+            self.applyAccessMode(menuBar: self.showInMenuBar)
         }))
 
         mainWindow?.contentView = NSHostingView(rootView: view)
@@ -656,19 +651,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // MARK: - Blocking
 
     func startBlocking(mode: BlockingMode) {
+        guard !blocker.isBlocking else { return }
         blocker.startBlocking(mode)
-        // Keep the only route back on top of whatever is in front.
-        mainWindow?.level = blocker.isBlocking ? .floating : .normal
+        guard blocker.isBlocking else { return }
+        mainWindow?.level = .floating
         refreshStatusItem()
-    }
-
-    @objc func stopBlockingAction() {
-        stopBlocking()
+        statusPanel.show(blocker.currentMode, blocked: true)
     }
 
     func stopBlocking() {
         blocker.stopBlocking()
-        mainWindow?.level = .normal
-        refreshStatusItem()
     }
 }

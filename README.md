@@ -46,13 +46,13 @@ the screen on and the inputs off.
 - **Three lock modes** — keyboard only, trackpad and mouse only, or both at once.
 - **Always a way out** — the app's own window stays clickable in every mode, and physical
   modifier-hold gestures work even when every window is hidden.
-- **Menu bar control** — one click toggles your default mode; right-click opens a full menu.
+- **Menu bar control** — one click toggles your default mode. Right-click opens a full menu.
   The icon switches between a hollow and a filled hand so the state is readable at a glance.
 - **Honest failure** — if macOS refuses the event tap, the app says so instead of claiming to
   block with nothing blocked.
 - **Native interface** — windows size to their content, respect Light/Dark and the system accent,
   and honour Reduce Motion, Reduce Transparency and Increase Contrast.
-- **Launch at login**, optional Dock icon, optional menu bar item.
+- **App access** — choose a regular Dock app or a background menu bar app. Both support launch at login.
 
 Nothing is recorded, stored, or transmitted. Input events are discarded, not inspected.
 
@@ -105,10 +105,18 @@ runs but cannot lock anything — the menu bar icon flashes a warning rather tha
 
 ## Usage
 
+Open **Settings → App access** from the dashboard gear or press <kbd>⌘,</kbd>.
+**App Window** opens the dashboard and keeps a Dock icon. **Menu Bar** launches in the
+background with a hand icon and keeps running when you close the dashboard.
+
+While blocking, two keycaps appear on opposite sides of the display, 20% above the bottom.
+Hold the matching left and right keys on your keyboard for 3 seconds. The message between
+them shows what’s blocked, then confirms which inputs were released for 2.5 seconds.
+
 ### Dashboard
 
 Pick a mode, press **Start Blocking**. The card explains exactly what each mode suppresses, what
-keeps working, and which gesture unlocks it. Press **Stop Blocking** (or <kbd>Esc</kbd>) to unlock.
+keeps working, and which gesture unlocks it. Click **Stop Blocking** to unlock.
 
 ### Menu bar
 
@@ -146,9 +154,9 @@ quit the app outright. Quitting always releases the taps.
 
 ## Configuration
 
-Settings covers the default mode used by the menu bar click, appearance (Light / Dark / System),
-visibility (Dock icon, menu bar item, launch at login), and a reference table of the recovery
-gestures.
+In **Settings**, select **Keyboard**, **Trackpad**, or **Both** as the default blocking mode.
+The menu bar hand uses that choice. You can also change app access, appearance, and launch
+at login, or look up the recovery gestures.
 
 The five outbound links in the *More* menu are placeholders. Fill in
 [`Utilities/AppLinks.swift`](Utilities/AppLinks.swift) to enable them — anything left `nil` stays
@@ -182,8 +190,8 @@ the keys Xcode cannot generate (icon, Accessibility usage string).
 swift run SelfCheck
 ```
 
-35 assertions over the pure gesture and blocking logic in `ChaoticFingersCore` — modifier pair
-tracking, the failsafe key sequence, and the mode/gesture mapping.
+Checks cover modifier pairs, the failsafe key sequence, and each mode’s release gesture
+and on-screen shortcut.
 
 `Package.swift` exists only for this: it builds `ChaoticFingersCore` and `SelfCheck`, not the app.
 `SelfCheck` is a plain executable that exits non-zero on the first failure.
@@ -236,7 +244,7 @@ tccutil reset Accessibility com.rajeev.ChaoticFingers
 ```
 Core/              Pure gesture + mode logic, no AppKit — the part under test
 Services/          CGEvent tap lifecycle and gesture detection
-Views/             Dashboard, onboarding, status strip
+Views/             Dashboard, onboarding, blocking status panel
 Theme/             Layout tokens, shared controls, appearance
 Utilities/         Permissions, outbound links, segmented control
 Tests/SelfCheck/   Assertion-based checks for ChaoticFingersCore

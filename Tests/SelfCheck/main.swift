@@ -41,6 +41,12 @@ suite("BlockingMode") {
     check("trackpad releases on both-option hold", BlockingMode.trackpad.releaseGesture == .optionHold)
     check("both releases on both-command hold", BlockingMode.both.releaseGesture == .commandHold)
     check("none has no release gesture", BlockingMode.none.releaseGesture == nil)
+    check("shortcut labels match the required holds",
+          BlockingMode.selectable.map(\.releaseInstruction) == [
+            "Hold both Shift keys for 3 seconds",
+            "Hold both Option keys for 3 seconds",
+            "Hold both Command keys for 3 seconds"
+          ])
 
     check("keyboard suppresses keys", BlockingMode.keyboard.suppressesKeyboard)
     check("both suppresses keys", BlockingMode.both.suppressesKeyboard)
