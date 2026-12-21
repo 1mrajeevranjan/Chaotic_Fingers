@@ -70,6 +70,11 @@ codesign --verify --deep --strict "$APP_PATH"
 
 NAME="$(basename "$APP_PATH" .app)"
 VERSION="$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP_PATH/Contents/Info.plist")"
+BUILD="$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$APP_PATH/Contents/Info.plist")"
+# Sparkle compares the feed's version (the website publishes the marketing
+# version) with CFBundleVersion. If they differ, every copy reinstalls the same
+# update on each check, or never sees it at all.
+[ "$VERSION" = "$BUILD" ] || { echo "error: version $VERSION but build $BUILD — set Build to $VERSION in Xcode (General tab) and export again" >&2; exit 1; }
 DMG="$PWD/dist/${NAME// /-}-$VERSION.dmg"
 [ -e "/Volumes/$NAME" ] && { echo "error: eject the mounted $NAME disk first" >&2; exit 1; }
 
