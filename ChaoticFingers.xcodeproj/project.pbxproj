@@ -14,6 +14,7 @@
 		21E83001DAFCCB9389C2FBCB /* both_bg.png in Resources */ = {isa = PBXBuildFile; fileRef = 88C31D74A3D833500E753188 /* both_bg.png */; };
 		51D72D0F6CED85EE5B03C5A6 /* trackpad_bg.png in Resources */ = {isa = PBXBuildFile; fileRef = 276EF3C62948A6592D5A1150 /* trackpad_bg.png */; };
 		54304F37AD761097C7248255 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6969AD42C4AD2E1F5B5334D /* AppTheme.swift */; };
+		C0DE00000000000000000B01 /* ReleaseNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F01 /* ReleaseNotes.swift */; };
 		547950194531752F14C11FB4 /* GestureLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7183F6B5C30453E549596A78 /* GestureLogic.swift */; };
 		5706AC2BEC590D5FFF4664B9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFDA38F48F9BCA4D600745C5 /* SettingsView.swift */; };
 		587FC7A0B779CABEA90A8DBF /* libChaoticFingersCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 60DA96AC9759323C38E2A50B /* libChaoticFingersCore.a */; };
@@ -50,6 +51,7 @@
 		60DA96AC9759323C38E2A50B /* libChaoticFingersCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libChaoticFingersCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		632FB1B9E42CDD00C877B89A /* StatusOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusOverlayView.swift; sourceTree = "<group>"; };
 		6808292BBABC93FDBB78739A /* GestureDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureDetector.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000F01 /* ReleaseNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseNotes.swift; sourceTree = "<group>"; };
 		7183F6B5C30453E549596A78 /* GestureLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureLogic.swift; sourceTree = "<group>"; };
 		77E9C1A78E661BE922E1A3C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		80EF0EDBFB4DA3E792673C26 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -107,6 +109,7 @@
 			isa = PBXGroup;
 			children = (
 				7183F6B5C30453E549596A78 /* GestureLogic.swift */,
+				C0DE00000000000000000F01 /* ReleaseNotes.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -304,6 +307,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				547950194531752F14C11FB4 /* GestureLogic.swift in Sources */,
+				C0DE00000000000000000B01 /* ReleaseNotes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

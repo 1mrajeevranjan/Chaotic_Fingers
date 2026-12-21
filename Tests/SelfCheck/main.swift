@@ -159,6 +159,59 @@ suite("FailsafeTracker") {
     check("leading noise still lets the pattern complete", noisy.accept(keyCode: ret, at: t0))
 }
 
+suite("Release notes") {
+    // Shaped like the website's real appcast (shiftOS's feed).
+    let feed = """
+    <?xml version="1.0" encoding="utf-8"?>
+    <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+      <channel>
+        <title>Chaotic Fingers Changelog</title>
+        <item>
+          <title>1.3.1</title>
+          <sparkle:version>1.3.1</sparkle:version>
+          <description><![CDATA[<h3>What's new in Chaotic Fingers 1.3.1</h3>
+    <ul>
+    <li><b>Spaces</b> — it&#39;s new &amp; &quot;better&quot;</li>
+    <li>Two</li>
+    <li>   </li>
+    </ul>]]></description>
+        </item>
+        <item>
+          <title>1.3.0.1</title>
+          <sparkle:version>1.3.0.1</sparkle:version>
+          <description><![CDATA[<ul><li>Hotfix</li></ul>]]></description>
+        </item>
+        <item>
+          <title>1.3.0</title>
+          <sparkle:version>1.3.0</sparkle:version>
+          <description><![CDATA[<p>Bug fixes.</p>]]></description>
+        </item>
+        <item>
+          <title>1.2.0</title>
+          <sparkle:version>1.2.0</sparkle:version>
+          <description></description>
+        </item>
+      </channel>
+    </rss>
+    """
+    check("list items become plain lines",
+          ReleaseNotes.items(inAppcast: feed, version: "1.3.1") == ["Spaces — it's new & \"better\"", "Two"])
+    check("a version not in the feed has no notes",
+          ReleaseNotes.items(inAppcast: feed, version: "1.2.9") == nil)
+    check("a paragraph without a list is one line",
+          ReleaseNotes.items(inAppcast: feed, version: "1.3.0") == ["Bug fixes."])
+    check("version match is exact, not a prefix",
+          ReleaseNotes.items(inAppcast: feed, version: "1.3.0.1") == ["Hotfix"])
+    check("an empty description gives no lines",
+          ReleaseNotes.items(inAppcast: feed, version: "1.2.0") == [])
+    check("an empty feed has no notes",
+          ReleaseNotes.items(inAppcast: "<rss><channel></channel></rss>", version: "1.3.1") == nil)
+
+    check("a fresh install shows nothing", !ReleaseNotes.shouldShow(current: "1.3.1", handled: nil))
+    check("notes already handled stay hidden", !ReleaseNotes.shouldShow(current: "1.3.1", handled: "1.3.1"))
+    check("a new version shows its notes", ReleaseNotes.shouldShow(current: "1.3.1", handled: "1.3.0"))
+}
+
 print("")
 if failures == 0 {
     print("\(checks) checks passed")
