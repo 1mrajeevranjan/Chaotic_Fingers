@@ -207,6 +207,20 @@ suite("Release notes") {
     check("an empty feed has no notes",
           ReleaseNotes.items(inAppcast: "<rss><channel></channel></rss>", version: "1.3.1") == nil)
 
+    // Regression (final review): tags were removed with no separator, so
+    // words merged and a list-free note repeated the website's heading.
+    func notes(_ description: String) -> [String]? {
+        ReleaseNotes.items(inAppcast: "<item><sparkle:version>9</sparkle:version><description><![CDATA[\(description)]]></description></item>",
+                           version: "9")
+    }
+    check("the heading is not repeated in a list-free note",
+          notes("<h3>What's new in Chaotic Fingers 9</h3><p>Bug fixes.</p>") == ["Bug fixes."])
+    check("each paragraph is its own line", notes("<p>One.</p><p>Two.</p>") == ["One.", "Two."])
+    check("a line break inside a list item keeps the words apart",
+          notes("<ul><li>Fixed<br>crash</li></ul>") == ["Fixed crash"])
+    check("adjacent tags inside a list item keep the words apart",
+          notes("<ul><li><b>Keys</b>-<i>new</i></li></ul>") == ["Keys - new"])
+
     check("a fresh install shows nothing", !ReleaseNotes.shouldShow(current: "1.3.1", handled: nil))
     check("notes already handled stay hidden", !ReleaseNotes.shouldShow(current: "1.3.1", handled: "1.3.1"))
     check("a new version shows its notes", ReleaseNotes.shouldShow(current: "1.3.1", handled: "1.3.0"))

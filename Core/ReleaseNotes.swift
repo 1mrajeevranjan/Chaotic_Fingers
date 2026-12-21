@@ -14,9 +14,14 @@ public enum ReleaseNotes {
             if let cdata = firstMatch(of: "<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>", in: description) {
                 description = cdata
             }
+            // The website heads every note with "What's new in …", which the
+            // banner already says.
+            description = description.replacingOccurrences(
+                of: "<h[1-6]\\b[^>]*>[\\s\\S]*?</h[1-6]>", with: "", options: .regularExpression)
             let listItems = matches(of: "<li\\b[^>]*>([\\s\\S]*?)</li>", in: description)
-            let lines = (listItems.isEmpty ? [description] : listItems).map(plainText)
-            return lines.filter { !$0.isEmpty }
+            // Without a list, each paragraph or line break starts a new line.
+            let pieces = listItems.isEmpty ? paragraphs(in: description) : listItems
+            return pieces.map(plainText).filter { !$0.isEmpty }
         }
         return nil
     }
@@ -28,8 +33,16 @@ public enum ReleaseNotes {
         return handled != current
     }
 
+    private static func paragraphs(in html: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: "</p>|<br\\s*/?>", options: .caseInsensitive) else { return [html] }
+        let marked = regex.stringByReplacingMatches(in: html, range: NSRange(html.startIndex..., in: html), withTemplate: "\u{1F}")
+        return marked.components(separatedBy: "\u{1F}")
+    }
+
+    /// Tags become spaces, so `<b>Keys</b>-<i>new</i>` and `a<br>b` keep their
+    /// words apart; the whitespace collapse below tidies the extra spaces.
     private static func plainText(_ html: String) -> String {
-        var text = html.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+        var text = html.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
         // `&amp;` last, so "&amp;lt;" stays the literal text "&lt;".
         for (entity, character) in [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"),
                                     ("&apos;", "'"), ("&nbsp;", " "), ("&amp;", "&")] {
