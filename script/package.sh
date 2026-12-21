@@ -101,6 +101,11 @@ PATHBAR=$(finder_bar ShowPathbar)
 STATUSBAR=$(finder_bar ShowStatusBar)
 hdiutil attach -quiet -readwrite -noverify -noautoopen "$WORK/rw.dmg"
 VOLUME="/Volumes/$NAME"
+# Finder learns of a new disk a moment after it mounts; asking sooner fails.
+for _ in $(seq 1 20); do
+    [ "$(osascript -e "tell application \"Finder\" to exists disk \"$NAME\"")" = true ] && break
+    sleep 0.5
+done
 
 echo "==> Laying out the installer window"
 # 640×400 pt of content under macOS's 32 pt title bar; the icons sit either side

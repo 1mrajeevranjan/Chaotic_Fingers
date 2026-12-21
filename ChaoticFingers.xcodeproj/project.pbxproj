@@ -7,9 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		C0DE00000000000000000B04 /* ReleaseNotesBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F04 /* ReleaseNotesBanner.swift */; };
-		C0DE00000000000000000B02 /* UpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F02 /* UpdateController.swift */; };
-		C0DE00000000000000000B03 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000D01 /* Sparkle */; };
 		055AA82C1A257C369A4DD4A5 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 07F922E40983FC985E367F41 /* AppIcon.icns */; };
 		0723B67D20BD1947D0271926 /* FilledSegmentedPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA6FF730068ACBADEEA95E6C /* FilledSegmentedPicker.swift */; };
 		0AFDCD3C0136EE490B73B5C0 /* AppSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2180E0EAF0DC93C32DAF3798 /* AppSetup.swift */; };
@@ -17,7 +14,6 @@
 		21E83001DAFCCB9389C2FBCB /* both_bg.png in Resources */ = {isa = PBXBuildFile; fileRef = 88C31D74A3D833500E753188 /* both_bg.png */; };
 		51D72D0F6CED85EE5B03C5A6 /* trackpad_bg.png in Resources */ = {isa = PBXBuildFile; fileRef = 276EF3C62948A6592D5A1150 /* trackpad_bg.png */; };
 		54304F37AD761097C7248255 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6969AD42C4AD2E1F5B5334D /* AppTheme.swift */; };
-		C0DE00000000000000000B01 /* ReleaseNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F01 /* ReleaseNotes.swift */; };
 		547950194531752F14C11FB4 /* GestureLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7183F6B5C30453E549596A78 /* GestureLogic.swift */; };
 		5706AC2BEC590D5FFF4664B9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFDA38F48F9BCA4D600745C5 /* SettingsView.swift */; };
 		587FC7A0B779CABEA90A8DBF /* libChaoticFingersCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 60DA96AC9759323C38E2A50B /* libChaoticFingersCore.a */; };
@@ -28,6 +24,10 @@
 		B5B08D379AC52A6CDB17D6E5 /* keyboard_bg.png in Resources */ = {isa = PBXBuildFile; fileRef = 282C2F1524FDB1B2255DD620 /* keyboard_bg.png */; };
 		BB3C50539F013A2521E9C318 /* InputBlocker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A286C496C10C67087EAFBF8 /* InputBlocker.swift */; };
 		BDDFF422C77601F6C5CC2EB8 /* AppAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DF2C5CE8EA957E47C787612 /* AppAppearance.swift */; };
+		C0DE00000000000000000B01 /* ReleaseNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F01 /* ReleaseNotes.swift */; };
+		C0DE00000000000000000B02 /* UpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F02 /* UpdateController.swift */; };
+		C0DE00000000000000000B03 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000D01 /* Sparkle */; };
+		C0DE00000000000000000B04 /* ReleaseNotesBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F04 /* ReleaseNotesBanner.swift */; };
 		E01C7E0C1658D223F9AAF3C6 /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F7F5C234FE2FC74C5B3F9D /* AppLinks.swift */; };
 		ECA69BADEE516E43816739F5 /* ChaoticFingersApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5970F5AF118602B634FAC4D9 /* ChaoticFingersApp.swift */; };
 /* End PBXBuildFile section */
@@ -43,8 +43,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		C0DE00000000000000000F04 /* ReleaseNotesBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseNotesBanner.swift; sourceTree = "<group>"; };
-		C0DE00000000000000000F02 /* UpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateController.swift; sourceTree = "<group>"; };
 		07F922E40983FC985E367F41 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		1A286C496C10C67087EAFBF8 /* InputBlocker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputBlocker.swift; sourceTree = "<group>"; };
 		2180E0EAF0DC93C32DAF3798 /* AppSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSetup.swift; sourceTree = "<group>"; };
@@ -56,7 +54,6 @@
 		60DA96AC9759323C38E2A50B /* libChaoticFingersCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libChaoticFingersCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		632FB1B9E42CDD00C877B89A /* StatusOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusOverlayView.swift; sourceTree = "<group>"; };
 		6808292BBABC93FDBB78739A /* GestureDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureDetector.swift; sourceTree = "<group>"; };
-		C0DE00000000000000000F01 /* ReleaseNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseNotes.swift; sourceTree = "<group>"; };
 		7183F6B5C30453E549596A78 /* GestureLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureLogic.swift; sourceTree = "<group>"; };
 		77E9C1A78E661BE922E1A3C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		80EF0EDBFB4DA3E792673C26 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -65,6 +62,9 @@
 		97E074C571BC8B80A0568B16 /* Chaotic Fingers.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Chaotic Fingers.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AFDA38F48F9BCA4D600745C5 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		BFB3239022B77017D229EE1F /* LandingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LandingView.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000F01 /* ReleaseNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseNotes.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000F02 /* UpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateController.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000F04 /* ReleaseNotesBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseNotesBanner.swift; sourceTree = "<group>"; };
 		C6969AD42C4AD2E1F5B5334D /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		DA6FF730068ACBADEEA95E6C /* FilledSegmentedPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilledSegmentedPicker.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -82,17 +82,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		A1F0C0DE00000000000000A1 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				56423DDADD5337B90082951A /* AppCommands.swift */,
-				5970F5AF118602B634FAC4D9 /* ChaoticFingersApp.swift */,
-				77E9C1A78E661BE922E1A3C9 /* Info.plist */,
-				C0DE00000000000000000F02 /* UpdateController.swift */,
-			);
-			path = App;
-			sourceTree = "<group>";
-		};
 		1598515B5A0B135EE45989AE /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
@@ -131,6 +120,17 @@
 				632FB1B9E42CDD00C877B89A /* StatusOverlayView.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		A1F0C0DE00000000000000A1 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				56423DDADD5337B90082951A /* AppCommands.swift */,
+				5970F5AF118602B634FAC4D9 /* ChaoticFingersApp.swift */,
+				77E9C1A78E661BE922E1A3C9 /* Info.plist */,
+				C0DE00000000000000000F02 /* UpdateController.swift */,
+			);
+			path = App;
 			sourceTree = "<group>";
 		};
 		A2C9A193CF718C4BD5C4927D /* Products */ = {
@@ -355,7 +355,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1.3.0;
+				CURRENT_PROJECT_VERSION = 1.3.1;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Info.plist;
@@ -365,7 +365,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.3.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -524,7 +524,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1.3.0;
+				CURRENT_PROJECT_VERSION = 1.3.1;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Info.plist;
@@ -534,7 +534,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.3.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
