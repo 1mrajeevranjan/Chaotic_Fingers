@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     let blocker = InputBlocker()
     private var updates: UpdateController?
+    private let releaseNotes = ReleaseNotesModel()
     var mainWindow: NSWindow?
     private var statusItem: NSStatusItem?
     private lazy var statusPanel = BlockingStatusPanel()
@@ -106,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         applyAppearanceSettings()
         applyAccessMode(menuBar: showInMenuBar)
         updates = UpdateController(isBlocking: { [weak self] in self?.blocker.isBlocking ?? false })
+        Task { await releaseNotes.load() }
 
         if !showInMenuBar && !AXIsProcessTrusted() {
             showOnboarding()
@@ -606,7 +608,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let hosting = NSHostingView(rootView: LandingView(onAction: { [weak self] mode in
             self?.startBlocking(mode: mode)
         })
-        .environment(blocker))
+        .environment(blocker)
+        .environment(releaseNotes))
         hosting.sizingOptions = [.minSize, .maxSize]
         return hosting
     }

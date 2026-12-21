@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0DE00000000000000000B04 /* ReleaseNotesBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F04 /* ReleaseNotesBanner.swift */; };
 		C0DE00000000000000000B02 /* UpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F02 /* UpdateController.swift */; };
 		C0DE00000000000000000B03 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000D01 /* Sparkle */; };
 		055AA82C1A257C369A4DD4A5 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 07F922E40983FC985E367F41 /* AppIcon.icns */; };
@@ -42,6 +43,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C0DE00000000000000000F04 /* ReleaseNotesBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseNotesBanner.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000F02 /* UpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateController.swift; sourceTree = "<group>"; };
 		07F922E40983FC985E367F41 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		1A286C496C10C67087EAFBF8 /* InputBlocker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputBlocker.swift; sourceTree = "<group>"; };
@@ -124,6 +126,7 @@
 			children = (
 				BFB3239022B77017D229EE1F /* LandingView.swift */,
 				80EF0EDBFB4DA3E792673C26 /* OnboardingView.swift */,
+				C0DE00000000000000000F04 /* ReleaseNotesBanner.swift */,
 				AFDA38F48F9BCA4D600745C5 /* SettingsView.swift */,
 				632FB1B9E42CDD00C877B89A /* StatusOverlayView.swift */,
 			);
@@ -302,6 +305,7 @@
 				54304F37AD761097C7248255 /* AppTheme.swift in Sources */,
 				ECA69BADEE516E43816739F5 /* ChaoticFingersApp.swift in Sources */,
 				C0DE00000000000000000B02 /* UpdateController.swift in Sources */,
+				C0DE00000000000000000B04 /* ReleaseNotesBanner.swift in Sources */,
 				0723B67D20BD1947D0271926 /* FilledSegmentedPicker.swift in Sources */,
 				75A7CC27862645194EA9BDDC /* GestureDetector.swift in Sources */,
 				BB3C50539F013A2521E9C318 /* InputBlocker.swift in Sources */,

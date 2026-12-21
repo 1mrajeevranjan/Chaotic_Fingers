@@ -102,6 +102,8 @@ struct LandingView: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: AppTheme.Spacing.large) {
+            ReleaseNotesBanner()
+
             FilledSegmentedPicker(
                 options: BlockingMode.selectable.map { ($0, $0.shortTitle) },
                 selection: blocker.isBlocking ? .constant(displayedMode) : $selectedMode,
