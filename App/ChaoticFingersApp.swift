@@ -599,6 +599,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         applyAppearanceSettings()
         NSApp.activate(ignoringOtherApps: true)
         mainWindow?.makeKeyAndOrderFront(nil)
+        Task { await releaseNotes.load() }
     }
 
     /// The dashboard has no spare space to hand out, so the window takes the

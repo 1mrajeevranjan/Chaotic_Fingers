@@ -11,6 +11,14 @@ final class ReleaseNotesModel {
 
     let version: String
     private(set) var notes: [String]?
+    private var isLoading = false
+    private var isRetryScheduled = false
+
+    /// A failed load tries again this often, so notes still arrive when the
+    /// first launch after an update had no network (e.g. at login, before
+    /// Wi-Fi has joined).
+    // ponytail: fixed interval, no backoff — one tiny request a minute while the feed is down.
+    private static let retryDelay: TimeInterval = 60
 
     init(version: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0") {
         self.version = version
@@ -24,7 +32,12 @@ final class ReleaseNotesModel {
         return string.flatMap(URL.init(string:))
     }
 
+    /// Safe to call repeatedly — at launch, and each time the dashboard opens,
+    /// so a feed that was unreachable earlier is tried again.
     func load() async {
+        guard notes == nil, !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
         let defaults = UserDefaults.standard
         let handled = defaults.string(forKey: Self.handledKey)
         guard ReleaseNotes.shouldShow(current: version, handled: handled) else {
@@ -34,13 +47,23 @@ final class ReleaseNotesModel {
         }
         guard let url = feedURL else { return }
         do {
-            let (data, _) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 10))
-            // Unreachable feed or no notes yet: stay unhandled, try next launch.
+            let (data, _) = try await URLSession.shared.data(for: URLRequest(
+                url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10))
+            // Unreachable feed or no notes yet: stay unhandled, try again later.
             guard let items = ReleaseNotes.items(inAppcast: String(decoding: data, as: UTF8.self), version: version),
                   !items.isEmpty else { return }
             notes = items
         } catch {
             NSLog("Release notes unavailable: \(error.localizedDescription)")
+            // One retry at a time, however often the dashboard reopens meanwhile.
+            guard !isRetryScheduled else { return }
+            isRetryScheduled = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.retryDelay) { [weak self] in
+                MainActor.assumeIsolated {
+                    self?.isRetryScheduled = false
+                    Task { await self?.load() }
+                }
+            }
         }
     }
 
