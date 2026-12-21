@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private(set) static var shared: AppDelegate?
 
     let blocker = InputBlocker()
+    private var updates: UpdateController?
     var mainWindow: NSWindow?
     private var statusItem: NSStatusItem?
     private lazy var statusPanel = BlockingStatusPanel()
@@ -98,11 +99,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self.mainWindow?.level = .normal
             self.refreshStatusItem()
             self.statusPanel.show(mode, blocked: false)
+            self.updates?.blockingEnded()
         }
 
         applyLoginItemSettings()
         applyAppearanceSettings()
         applyAccessMode(menuBar: showInMenuBar)
+        updates = UpdateController(isBlocking: { [weak self] in self?.blocker.isBlocking ?? false })
 
         if !showInMenuBar && !AXIsProcessTrusted() {
             showOnboarding()

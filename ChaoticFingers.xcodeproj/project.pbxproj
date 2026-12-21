@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0DE00000000000000000B02 /* UpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE00000000000000000F02 /* UpdateController.swift */; };
+		C0DE00000000000000000B03 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE00000000000000000D01 /* Sparkle */; };
 		055AA82C1A257C369A4DD4A5 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 07F922E40983FC985E367F41 /* AppIcon.icns */; };
 		0723B67D20BD1947D0271926 /* FilledSegmentedPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA6FF730068ACBADEEA95E6C /* FilledSegmentedPicker.swift */; };
 		0AFDCD3C0136EE490B73B5C0 /* AppSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2180E0EAF0DC93C32DAF3798 /* AppSetup.swift */; };
@@ -40,6 +42,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C0DE00000000000000000F02 /* UpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateController.swift; sourceTree = "<group>"; };
 		07F922E40983FC985E367F41 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		1A286C496C10C67087EAFBF8 /* InputBlocker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputBlocker.swift; sourceTree = "<group>"; };
 		2180E0EAF0DC93C32DAF3798 /* AppSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSetup.swift; sourceTree = "<group>"; };
@@ -70,6 +73,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				587FC7A0B779CABEA90A8DBF /* libChaoticFingersCore.a in Frameworks */,
+				C0DE00000000000000000B03 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -82,6 +86,7 @@
 				56423DDADD5337B90082951A /* AppCommands.swift */,
 				5970F5AF118602B634FAC4D9 /* ChaoticFingersApp.swift */,
 				77E9C1A78E661BE922E1A3C9 /* Info.plist */,
+				C0DE00000000000000000F02 /* UpdateController.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -186,6 +191,7 @@
 			);
 			name = ChaoticFingers;
 			packageProductDependencies = (
+				C0DE00000000000000000D01 /* Sparkle */,
 			);
 			productName = ChaoticFingers;
 			productReference = 97E074C571BC8B80A0568B16 /* Chaotic Fingers.app */;
@@ -237,6 +243,9 @@
 			);
 			mainGroup = CB6788C5DB2C1AB1EEBB944F;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C0DE00000000000000000E01 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A2C9A193CF718C4BD5C4927D /* Products */;
 			projectDirPath = "";
@@ -292,6 +301,7 @@
 				0AFDCD3C0136EE490B73B5C0 /* AppSetup.swift in Sources */,
 				54304F37AD761097C7248255 /* AppTheme.swift in Sources */,
 				ECA69BADEE516E43816739F5 /* ChaoticFingersApp.swift in Sources */,
+				C0DE00000000000000000B02 /* UpdateController.swift in Sources */,
 				0723B67D20BD1947D0271926 /* FilledSegmentedPicker.swift in Sources */,
 				75A7CC27862645194EA9BDDC /* GestureDetector.swift in Sources */,
 				BB3C50539F013A2521E9C318 /* InputBlocker.swift in Sources */,
@@ -341,7 +351,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 1.3.0;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Info.plist;
@@ -510,7 +520,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 1.3.0;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Info.plist;
@@ -562,6 +572,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C0DE00000000000000000E01 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C0DE00000000000000000D01 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0DE00000000000000000E01 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 6E058160575E1DEC971013F5 /* Project object */;
 }
