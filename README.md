@@ -231,7 +231,7 @@ as soon as blocking ends if input is locked. To publish one:
 1. Raise the version in Xcode; `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` must be the
    same (e.g. `1.3.1`), because Sparkle compares the build number with the feed's version.
 2. Export and package as above. `script/package.sh` also writes `dist/<dmg>.signature`, signed with
-   the Sparkle key in the login Keychain (shared with shiftOS).
+   this app's own Sparkle key (Keychain account `chaotic-fingers`, separate from shiftOS).
 3. In the website admin, upload the DMG and its `.signature` together, write the release notes as a
    list, then **add as update**. Those notes are what the dashboard's "What's new" card shows once
    after the update.

@@ -17,6 +17,8 @@ IDENTITY="Developer ID Application: Rajeev Ranjan (SG8NYPLMNY)"
 TEAM_ID="SG8NYPLMNY"
 NOTARY_PROFILE="shiftos-notary"
 NOTARIZE="${NOTARIZE:-1}"
+# Keychain account of this app's own Sparkle key (shiftOS uses the default one).
+SPARKLE_ACCOUNT="chaotic-fingers"
 
 # An exported .app may be given relative to the caller's directory.
 APP_PATH=""
@@ -68,6 +70,17 @@ fi
 [ -d "$APP_PATH" ] || { echo "error: $APP_PATH not found" >&2; exit 1; }
 codesign --verify --deep --strict "$APP_PATH"
 
+# Checked first, so a wrong key fails before any notarization.
+# sign_update comes with the Sparkle package, after one Xcode build.
+SIGN_UPDATE="${SIGN_UPDATE:-$(ls -d "$WORK"/dd/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update \
+    "$HOME"/Library/Developer/Xcode/DerivedData/ChaoticFingers-*/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update \
+    2>/dev/null | head -1 || true)}"
+[ -x "$SIGN_UPDATE" ] || { echo "error: Sparkle's sign_update not found — build the project in Xcode once" >&2; exit 1; }
+# The app must carry the public half of the key that signs its updates, or no
+# installed copy would accept them.
+PUBLIC_KEY="$("$(dirname "$SIGN_UPDATE")/generate_keys" --account "$SPARKLE_ACCOUNT" -p)"
+[ "$PUBLIC_KEY" = "$(/usr/libexec/PlistBuddy -c "Print SUPublicEDKey" "$APP_PATH/Contents/Info.plist")" ] \
+    || { echo "error: the app's SUPublicEDKey is not the $SPARKLE_ACCOUNT key — rebuild the app" >&2; exit 1; }
 NAME="$(basename "$APP_PATH" .app)"
 VERSION="$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP_PATH/Contents/Info.plist")"
 BUILD="$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$APP_PATH/Contents/Info.plist")"
@@ -158,15 +171,10 @@ if [ "$NOTARIZE" = 1 ]; then
     spctl -a -t open --context context:primary-signature -vv "$DMG"
 fi
 # Signed LAST: stapling changes the file, and the signature covers every byte.
-# sign_update comes with the Sparkle package, after one Xcode build.
-SIGN_UPDATE="${SIGN_UPDATE:-$(ls -d "$WORK"/dd/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update \
-    "$HOME"/Library/Developer/Xcode/DerivedData/ChaoticFingers-*/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update \
-    2>/dev/null | head -1 || true)}"
-[ -x "$SIGN_UPDATE" ] || { echo "error: Sparkle's sign_update not found — build the project in Xcode once" >&2; exit 1; }
 echo "==> Signing for in-app updates"
-LINE="$("$SIGN_UPDATE" "$DMG")"
+LINE="$("$SIGN_UPDATE" --account "$SPARKLE_ACCOUNT" "$DMG")"
 SIG="$(printf '%s' "$LINE" | sed -n 's/.*edSignature="\([^"]*\)".*/\1/p')"
-"$SIGN_UPDATE" --verify "$DMG" "$SIG" >/dev/null || { echo "error: the update signature does not verify" >&2; exit 1; }
+"$SIGN_UPDATE" --account "$SPARKLE_ACCOUNT" --verify "$DMG" "$SIG" >/dev/null || { echo "error: the update signature does not verify" >&2; exit 1; }
 printf '%s\n' "$LINE" > "$DMG.signature"
 (cd dist && shasum -a 256 "$(basename "$DMG")" > "$(basename "$DMG").sha256")
 echo "Done: $DMG"
